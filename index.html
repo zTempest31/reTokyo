@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Re:Tokyo // Halb-Ghoul Strategie- &amp; Management-RPG (v0.3.1)</title>
+  <title>Re:Tokyo // Halb-Ghoul Strategie- &amp; Management-RPG (v0.4.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -343,6 +343,50 @@
       border-color: rgba(180, 155, 118, 0.38) !important;
       box-shadow: inset 0 0 28px rgba(180, 155, 118, 0.07), 0 6px 24px rgba(0, 0, 0, 0.78);
     }
+
+    /* ===== v0.3.4: NEON-FLACKERN IM NACHT-MODUS & SPEICHER-SPRUCH ===== */
+    @keyframes neonFlicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 8px rgba(220, 38, 38, 0.72);
+      }
+      20%, 24%, 55% {
+        opacity: 0.42;
+        text-shadow: none;
+      }
+    }
+    body.phase-night .neon-night-accent {
+      animation: neonFlicker 5.5s infinite;
+    }
+    #save-whisper-pill {
+      position: fixed;
+      bottom: 4.75rem;
+      right: 0.9rem;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #save-whisper-pill.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== v0.3.5: SANFTER PULS AUF DEM MASKEN-ICON & BLUTRAUSCH-FILMRISS ===== */
+    @keyframes maskWarnPulse {
+      0%, 100% {
+        border-color: rgba(220, 38, 38, 0.55);
+        box-shadow: 0 0 0 rgba(220, 38, 38, 0.2);
+      }
+      50% {
+        border-color: #ef4444;
+        box-shadow: 0 0 14px rgba(220, 38, 38, 0.75);
+      }
+    }
+    .mask-warn-pulse {
+      animation: maskWarnPulse 1.6s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-20 selection:bg-red-700 selection:text-white atmo-day">
@@ -365,10 +409,17 @@
 
   <!-- GESCHLOSSENE OBERE LEISTE (TICKER + HEADER) -->
   <div class="sticky top-0 z-40 bg-[#09090b]/95 backdrop-blur-md border-b border-zinc-800/90 shadow-[0_8px_28px_rgba(0,0,0,0.75)]">
-    <!-- LIVE-NACHRICHTENTICKER / RADIO -->
-    <div class="bg-zinc-950 border-b border-red-950/70 py-1.5 overflow-hidden">
-      <div id="news-ticker" class="ticker-track text-[11px] font-mono-tech text-zinc-400">
-        <span class="px-6">TOKIO LIVE // Initialisiere Funkkanal...</span>
+    <!-- LIVE-NACHRICHTENTICKER / INTERAKTIVES RADIO (v0.3.9) -->
+    <div class="bg-zinc-950 border-b border-red-950/70 py-1.5 flex items-center gap-2 px-2">
+      <div class="flex items-center gap-1 shrink-0 text-[9px] font-mono-tech">
+        <button type="button" data-action="set-radio-channel" data-id="news" id="radio-btn-news" class="px-1.5 py-0.5 rounded bg-red-950/80 border border-red-700 text-red-200 font-bold" title="Tokio News">NEWS</button>
+        <button type="button" data-action="set-radio-channel" data-id="ccg" id="radio-btn-ccg" class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400" title="CCG-Polizeifunk">CCG</button>
+        <button type="button" data-action="set-radio-channel" data-id="underground" id="radio-btn-underground" class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400" title="Untergrund-Frequenz">UG</button>
+      </div>
+      <div class="overflow-hidden flex-1">
+        <div id="news-ticker" class="ticker-track text-[11px] font-mono-tech text-zinc-400">
+          <span class="px-6">TOKIO LIVE // Initialisiere Funkkanal...</span>
+        </div>
       </div>
     </div>
 
@@ -385,6 +436,10 @@
                 <div class="portrait-rain-overlay" aria-hidden="true"></div>
                 <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-mono-tech text-zinc-300 text-center py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">STUDIO</span>
               </button>
+              <div id="header-mask-icon" title="Aktive Maske"
+                class="hidden w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-red-700/80 bg-zinc-950/95 overflow-hidden shrink-0 items-center justify-center shadow-[0_0_12px_rgba(220,38,38,0.28)]"></div>
+              <div id="header-reaper-badge" title="Rang Todesbotin aktiv"
+                class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-zinc-500 bg-black text-red-400 shrink-0 items-center justify-center text-sm shadow-[0_0_12px_rgba(220,38,38,0.35)]">🖤</div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <h1 class="font-manga text-base sm:text-lg font-extrabold tracking-wider text-white leading-tight glitch-target">Rei Kurosawa</h1>
@@ -397,6 +452,7 @@
                     ☀️ TAG (4/4)
                   </button>
                   <span id="header-weather-badge" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">☁️ Klar</span>
+                  <span id="header-season-badge" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">🌸 Frühling</span>
                 </div>
               </div>
             </div>
@@ -509,6 +565,20 @@
           </div>
         </div>
 
+        <div id="status-sanity-cap-box" class="hidden px-2.5 py-1.5 rounded-lg bg-red-950/70 border border-red-700/80 text-[10px] font-mono-tech text-red-200 space-y-1">
+          <div id="status-sanity-cap-text">🧠 RC-Überladung: Max. Verstand auf 100% begrenzt.</div>
+          <button type="button" data-action="restore-sanity-cap" class="w-full py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-emerald-700/70 text-[10px] font-bold text-emerald-300">
+            🍵 RC-Reinigung (+15% Max. Verstand • 1🫘 &amp; ¥180)
+          </button>
+        </div>
+
+        <div id="status-reaper-box" class="hidden px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-500/80 text-[10px] font-mono-tech text-zinc-200 space-y-1.5">
+          <div id="status-reaper-text" class="text-zinc-300">🖤 Rang SSS erreicht: Der schwarze Mantel wartet.</div>
+          <button type="button" data-action="unlock-reaper" id="btn-unlock-reaper" class="w-full py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-red-600/80 text-[10px] font-bold text-white">
+            🖤 Zur „Todesbotin“ aufsteigen
+          </button>
+        </div>
+
         <div class="flex items-center justify-between text-[10px] font-mono-tech bg-zinc-950/80 border border-zinc-800 rounded-lg px-2.5 py-1.5">
           <span class="text-zinc-400">KAKUHOU-EXTRAKTE</span>
           <div class="flex items-center gap-2">
@@ -563,7 +633,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-manga text-xl sm:text-2xl font-bold text-white flex items-center">
-                Cafe:Re <span class="text-red-500 mx-1.5">//</span> 20. Bezirk
+                Cafe:Re <span class="text-red-500 mx-1.5 neon-night-accent">//</span> 20. Bezirk
                 <span class="cafe-steam-wrap" id="cafe-steam"><span></span><span></span><span></span></span>
                 <span class="cold-breath-mist" id="cold-breath-mist" aria-hidden="true"><span></span><span></span></span>
               </h2>
@@ -578,6 +648,12 @@
               </button>
               <button type="button" data-action="quiet-moment" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-700/70 text-sky-200 font-semibold text-xs sm:text-sm transition-all">
                 🌧️ Ruhiger Moment
+              </button>
+              <button type="button" data-action="open-anteiku" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-emerald-950/70 border border-emerald-700/70 text-emerald-200 font-semibold text-xs sm:text-sm transition-all">
+                🏮 Anteiku besuchen
+              </button>
+              <button type="button" data-action="mirror-talk" id="btn-mirror-talk" class="hidden px-3.5 py-2.5 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-600 text-red-200 font-semibold text-xs sm:text-sm transition-all animate-pulse">
+                🪞 Spiegel-Gespräch
               </button>
             </div>
           </div>
@@ -729,6 +805,7 @@
       <!-- TAB 2: KARTE -->
       <section id="panel-map" class="tab-panel hidden space-y-4">
         <div id="map-weekly-boss-banner" class="hidden manga-panel-crimson rounded-2xl p-4 border-2 border-amber-400"></div>
+        <div id="map-white-dove-banner" class="hidden manga-panel rounded-2xl p-4 border-2 border-zinc-200 bg-zinc-900/90"></div>
         <div id="map-owl-banner" class="hidden manga-panel-crimson rounded-2xl p-4 border-2 border-rose-500 animate-pulse"></div>
         <div id="map-counterattack-banner" class="hidden manga-panel-crimson rounded-2xl p-4 border-2 border-red-500 animate-pulse"></div>
         <div id="map-rival-banner" class="hidden manga-panel-crimson rounded-2xl p-4 border-2 border-amber-500"></div>
@@ -744,7 +821,8 @@
             <div class="flex items-center gap-3 text-[10px] font-mono-tech">
               <span class="text-emerald-400">● Erobert</span>
               <span class="text-amber-400">● Boss bereit</span>
-              <span class="text-red-400">● Gefahr</span>
+              <span class="text-red-400">● Razzia/Gefahr</span>
+              <span class="text-sky-400">● Radio-Pin</span>
             </div>
           </div>
 
@@ -852,10 +930,37 @@
 
         <div class="manga-panel story-dossier-paper rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="border-b border-zinc-800 pb-2">
-            <h3 class="font-manga text-lg font-bold text-white">Rei Kurosawa <span class="text-red-500 text-xs font-mono-tech">// CHARAKTER-LORE-AKTE</span></h3>
-            <p class="text-xs text-zinc-400">4 aufklappbare Fragmente über ihren Ursprung, die Transplantation und die Barista-Fassade.</p>
+            <h3 class="font-manga text-lg font-bold text-white">Rei Kurosawa <span class="text-red-500 text-xs font-mono-tech">// CHARAKTER-LORE-AKTE (I–VIII)</span></h3>
+            <p class="text-xs text-zinc-400">Aufklappbare Fragmente über ihren Ursprung, die Transplantation und neue Meilensteine.</p>
           </div>
           <div id="rei-lore-list" class="space-y-2"></div>
+        </div>
+
+        <!-- v0.3.6: Die Spur des Spenders -->
+        <div class="manga-panel story-dossier-paper rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="border-b border-zinc-800 pb-2">
+            <h3 class="font-manga text-base font-bold text-white">Die Spur des Spenders <span class="text-red-500 text-xs font-mono-tech">// NEBEN-HANDLUNGSSTRANG</span></h3>
+            <p class="text-xs text-zinc-400">Schaltet sich über deine gefundenen Erinnerungs-Splitter Schritt für Schritt frei.</p>
+          </div>
+          <div id="donor-trail-list" class="space-y-2"></div>
+        </div>
+
+        <!-- v0.3.6: Tokio-Archiv (Zeitungsartikel & Akten) -->
+        <div class="manga-panel story-dossier-paper rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="border-b border-zinc-800 pb-2">
+            <h3 class="font-manga text-base font-bold text-white">Tokio-Archiv <span class="text-red-500 text-xs font-mono-tech">// ZEITUNGSARTIKEL &amp; AKTEN</span></h3>
+            <p class="text-xs text-zinc-400">Hintergrund-Einträge über die 24. Bezirk-Legende, HySy und die Ereignisse im 20.</p>
+          </div>
+          <div id="tokyo-archive-list" class="space-y-2"></div>
+        </div>
+
+        <!-- v0.3.6: Fraktions-Briefe -->
+        <div class="manga-panel story-dossier-paper rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="border-b border-zinc-800 pb-2">
+            <h3 class="font-manga text-base font-bold text-white">Fraktions-Briefe <span class="text-red-500 text-xs font-mono-tech">// RUF-NACHRICHTEN</span></h3>
+            <p class="text-xs text-zinc-400">Kurze Nachrichten von Yoshimura, Uta/Itori und einem unbekannten Kurier bei hohem Ruf.</p>
+          </div>
+          <div id="faction-letters-list" class="space-y-2"></div>
         </div>
 
         <div class="manga-panel story-dossier-paper rounded-2xl p-4 sm:p-5 space-y-3">
@@ -867,6 +972,25 @@
             <span id="memory-shards-count" class="text-xs font-mono-tech text-amber-300">0/6</span>
           </div>
           <div id="memory-shards-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- v0.3.4 / v0.3.6: Flüster-Archiv + Ruhige Stimmen -->
+        <div class="manga-panel story-dossier-paper rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+            <div>
+              <h3 class="font-manga text-base font-bold text-white">Flüster-Archiv <span class="text-red-500 text-xs font-mono-tech">// STIMMEN &amp; TRÄUME</span></h3>
+              <p class="text-xs text-zinc-400">Gesammelte Zitate aus Rize-Flüstern, Alpträumen und Nacht-Schichten am Fenster.</p>
+            </div>
+            <span id="whisper-archive-count" class="text-xs font-mono-tech text-red-300">0</span>
+          </div>
+          <div id="whisper-archive-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          <div class="pt-3 border-t border-zinc-800/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono-tech text-emerald-300">🌿 RUHIGE STIMMEN (ANTEIKU &amp; ALLTAG)</span>
+              <span id="quiet-voices-count" class="text-[11px] font-mono-tech text-zinc-400">0</span>
+            </div>
+            <div id="quiet-voices-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+          </div>
         </div>
       </section>
 
@@ -919,13 +1043,13 @@
         <div class="manga-panel rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2 border-b border-zinc-800 pb-2">
             <h2 class="font-manga text-xl font-bold text-white">Setup &amp; Darstellung</h2>
-            <span class="text-xs font-mono-tech px-2.5 py-1 rounded-lg bg-red-950/70 border border-red-700/70 text-red-200 font-bold">v0.3.1</span>
+            <span class="text-xs font-mono-tech px-2.5 py-1 rounded-lg bg-red-950/70 border border-red-700/70 text-red-200 font-bold">v0.4.0</span>
           </div>
 
           <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="font-bold text-sm text-white">🎨 Porträt-Studio (Rei Kurosawa)</div>
-              <div class="text-xs text-zinc-400">Wechsle zwischen dem reaktiven Manga-SVG oder lade dein eigenes zugeschnittenes Bild hoch.</div>
+              <div class="text-xs text-zinc-400">Wechsle zwischen dem reaktiven Manga-SVG, deinem Upload oder den 3 GitHub-Porträts (inkl. automatischem Ghoul-Auge).</div>
             </div>
             <button type="button" data-action="open-portrait-studio" class="px-4 py-2 rounded-xl btn-crimson text-white font-bold text-xs shrink-0">🎨 Porträt-Studio öffnen</button>
           </div>
@@ -982,7 +1106,7 @@
           </div>
 
           <div class="pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xs text-zinc-500 font-mono-tech">Version v0.3.1 • Speicherstand: re_tokyo_v11 (Auto-Save aktiv)</div>
+            <div class="text-xs text-zinc-500 font-mono-tech">Version v0.4.0 • Speicherstand: re_tokyo_v11 (Auto-Save aktiv)</div>
             <button type="button" data-action="open-reset-modal" class="px-4 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-700 text-red-200 text-xs font-bold">🗑️ Spielstand komplett zurücksetzen</button>
           </div>
         </div>
@@ -1062,15 +1186,25 @@
           </div>
         </div>
 
-        <div class="bg-zinc-950/90 p-2.5 rounded-xl border border-zinc-800">
-          <div class="flex justify-between text-xs font-mono-tech mb-1">
+        <div class="bg-zinc-950/90 p-2.5 rounded-xl border border-zinc-800 space-y-2">
+          <div class="flex justify-between text-xs font-mono-tech mb-0.5">
             <span class="text-zinc-200 font-bold truncate" id="combat-e-name">Gegner</span>
             <span class="text-zinc-300 shrink-0" id="combat-e-hp">100/100</span>
           </div>
           <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
             <div id="combat-e-bar" class="h-full bg-zinc-200 transition-all" style="width:100%"></div>
           </div>
-          <div id="combat-status-flags" class="text-[10px] font-mono-tech text-red-300 mt-2 min-h-[14px]"></div>
+          <div id="combat-target2-box" class="hidden pt-1.5 border-t border-zinc-800/80 space-y-1">
+            <button type="button" data-action="combat-select-target" data-id="1" id="btn-target-1" class="w-full flex items-center justify-between text-[10px] font-mono-tech px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+              <span id="combat-e2-name" class="truncate">2. Gegner</span>
+              <span id="combat-e2-hp">50/50</span>
+            </button>
+          </div>
+          <div id="combat-target-tabs" class="hidden grid grid-cols-2 gap-1 text-[9px] font-mono-tech">
+            <button type="button" data-action="combat-select-target" data-id="0" id="btn-target-0" class="py-0.5 rounded border border-red-500 bg-red-950/70 text-white font-bold">Ziel 1</button>
+            <button type="button" data-action="combat-select-target" data-id="1" id="btn-target-1-tab" class="py-0.5 rounded border border-zinc-700 bg-zinc-900 text-zinc-400">Ziel 2</button>
+          </div>
+          <div id="combat-status-flags" class="text-[10px] font-mono-tech text-red-300 mt-1 min-h-[14px]"></div>
         </div>
       </div>
 
@@ -1106,6 +1240,10 @@
           <div class="text-xs font-bold text-red-200">🌀 Rinkaku-Wirbel</div>
           <div class="text-[10px] text-red-300" id="cd-whirl">Blutung • CD 2</div>
         </button>
+        <button type="button" data-action="combat-skill" data-id="shield" id="btn-skill-shield" class="p-2.5 rounded-xl bg-sky-950/60 hover:bg-sky-900 border border-sky-700 text-left disabled:opacity-40">
+          <div class="text-xs font-bold text-sky-200">🛡️ Kagune-Schild</div>
+          <div class="text-[10px] text-sky-300" id="cd-shield">Blockt 1 Hit • CD 4</div>
+        </button>
         <button type="button" data-action="combat-skill" data-id="regen" id="btn-skill-regen" class="p-2.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-700 text-left disabled:opacity-40">
           <div class="text-xs font-bold text-emerald-200">💚 Notfall-Regen</div>
           <div class="text-[10px] text-emerald-300" id="cd-regen">+30% HP • CD 3</div>
@@ -1118,7 +1256,15 @@
           <div class="text-xs font-bold text-amber-300">⚡ Trupp-Kombo</div>
           <div class="text-[10px] text-amber-200" id="cd-combo">Lade (0%)</div>
         </button>
-        <button type="button" data-action="combat-skill" data-id="retreat" id="btn-skill-retreat" class="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left">
+        <button type="button" data-action="combat-skill" data-id="rcburst" id="btn-skill-rcburst" class="hidden p-2.5 rounded-xl bg-fuchsia-950/70 hover:bg-fuchsia-900 border border-fuchsia-500 text-left disabled:opacity-40">
+          <div class="text-xs font-bold text-fuchsia-200">💥 RC-Entladung</div>
+          <div class="text-[10px] text-fuchsia-300" id="cd-rcburst">AoE • -10% Verstand</div>
+        </button>
+        <button type="button" data-action="combat-skill" data-id="devour" id="btn-skill-devour" class="p-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500 text-left disabled:opacity-40">
+          <div class="text-xs font-bold text-rose-200">🩸 Gegner essen</div>
+          <div class="text-[10px] text-rose-300" id="cd-devour">Ab &lt;25% HP (RC+ / Verstand-)</div>
+        </button>
+        <button type="button" data-action="combat-skill" data-id="retreat" id="btn-skill-retreat" class="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left col-span-2 sm:col-span-3">
           <div class="text-xs font-bold text-zinc-300" id="lbl-skill-retreat">🏃 Rückzug</div>
           <div class="text-[10px] text-zinc-500" id="sub-skill-retreat">Flieht ins Café</div>
         </button>
@@ -1244,27 +1390,28 @@
         </div>
       </div>
       <div class="pt-3 border-t border-zinc-800 space-y-2">
-        <div class="text-[11px] font-mono-tech text-zinc-400">GITHUB-PORTRÄTS (assets/images/rei/)</div>
+        <div class="text-[11px] font-mono-tech text-zinc-400">GITHUB-PORTRÄTS (assets/images/rei/ • inkl. reighoul_1–3.png)</div>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-action="select-preset-portrait" data-id="assets/images/rei/rei_1.png"
+          <button type="button" data-action="select-preset-portrait" data-id="1"
             class="preset-portrait-btn p-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-700 text-center transition-all">
             <img src="assets/images/rei/rei_1.png" alt="Rei 1" class="w-full aspect-square object-cover rounded-lg mb-1 bg-zinc-900"
               onerror="this.style.opacity='0.2'" />
             <span class="text-[10px] font-mono-tech text-zinc-300">Rei I (Alltag)</span>
           </button>
-          <button type="button" data-action="select-preset-portrait" data-id="assets/images/rei/rei_2.png"
+          <button type="button" data-action="select-preset-portrait" data-id="2"
             class="preset-portrait-btn p-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-700 text-center transition-all">
             <img src="assets/images/rei/rei_2.png" alt="Rei 2" class="w-full aspect-square object-cover rounded-lg mb-1 bg-zinc-900"
               onerror="this.style.opacity='0.2'" />
             <span class="text-[10px] font-mono-tech text-zinc-300">Rei II (Nacht)</span>
           </button>
-          <button type="button" data-action="select-preset-portrait" data-id="assets/images/rei/rei_3.png"
+          <button type="button" data-action="select-preset-portrait" data-id="3"
             class="preset-portrait-btn p-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-700 text-center transition-all">
             <img src="assets/images/rei/rei_3.png" alt="Rei 3" class="w-full aspect-square object-cover rounded-lg mb-1 bg-zinc-900"
               onerror="this.style.opacity='0.2'" />
-            <span class="text-[10px] font-mono-tech text-zinc-300">Rei III (Ghoul)</span>
+            <span class="text-[10px] font-mono-tech text-zinc-300">Rei III (Stil)</span>
           </button>
         </div>
+        <div class="text-[10px] font-mono-tech text-zinc-500">Wechselt bei Kakugan / Maske / hohem Ghoul-Anteil automatisch auf <span class="text-red-400">reighoul_1–3.png</span>. Die Maske erscheint als Icon daneben.</div>
       </div>
       <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-800">
         <button type="button" data-action="save-custom-portrait" class="flex-1 py-2.5 rounded-xl btn-crimson text-white font-bold text-xs">✓ Zugeschnittenes Bild verwenden</button>
@@ -1329,15 +1476,74 @@
     </div>
   </div>
 
-  <!-- TOAST -->
+  <!-- MODAL 9: ANTEIKU-CAFÉ (v0.3.5 / v0.3.6) -->
+  <div id="anteiku-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="manga-panel rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto border-emerald-800/70">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+        <div>
+          <span class="text-[10px] font-mono-tech text-emerald-400 uppercase tracking-widest">20. BEZIRK // ZUFLUCHTSORT</span>
+          <h3 class="font-manga text-lg font-bold text-white">🏮 Café Anteiku</h3>
+        </div>
+        <button type="button" data-action="close-anteiku" class="text-zinc-400 hover:text-white px-2">✕</button>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        Das kleine Holz-Café riecht nach ruhigem Filterkaffee. <strong>Touka Kirishima</strong> wischt schweigend Gläser ab, <strong>Yoshimura</strong> nickt dir wissend zu, und <strong>Hinami</strong> liest in der Ecke.
+      </p>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" data-action="anteiku-talk" data-id="touka" class="p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-left">
+          <div class="text-xs font-bold text-white">💬 Mit Touka Kirishima reden</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">+6 Anteiku-Ruf &amp; +6% Verstand • „Lass dich draußen nicht erwischen.“</div>
+        </button>
+        <button type="button" data-action="anteiku-talk" data-id="yoshimura" class="p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-left">
+          <div class="text-xs font-bold text-white">☕ Mit Yoshimura sprechen</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">+5 Anteiku-Ruf, +8% Verstand &amp; -4% CCG-Heat</div>
+        </button>
+        <button type="button" data-action="anteiku-talk" data-id="hinami" class="p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-left">
+          <div class="text-xs font-bold text-white">📖 Kurz bei Hinami vorbeischauen</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">+10% Verstand &amp; +4 Anteiku-Ruf</div>
+        </button>
+        <button type="button" data-action="anteiku-talk" data-id="nishiki" class="p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-left">
+          <div class="text-xs font-bold text-amber-200">👓 Nishiki Nishio &amp; Kimi treffen</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">+5 Anteiku-Ruf, +45 RC &amp; +4% Verstand • Ein kurzes Wort am Ecktisch</div>
+        </button>
+        <button type="button" data-action="anteiku-yomo" id="btn-anteiku-yomo" class="p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-sky-800/70 text-left disabled:opacity-45">
+          <div class="text-xs font-bold text-sky-200">🧥 Yomo im Hinterzimmer (nur Nachts)</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">Wortkarge Tipps zu Rinkaku-/Ukaku-Kämpfen &amp; dem Groß-Boss</div>
+        </button>
+        <button type="button" data-action="anteiku-help" class="p-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-700/70 text-left">
+          <div class="text-xs font-bold text-emerald-200">🤝 An der Theke aushelfen (-1 Bohne)</div>
+          <div class="text-[10px] text-emerald-300/80 mt-0.5">+¥120, +8 Anteiku-Ruf, -6% Heat &amp; +5% Verstand (1 Aktion)</div>
+        </button>
+        <button type="button" data-action="restore-sanity-cap" class="p-3 rounded-xl bg-zinc-950 hover:bg-emerald-950/50 border border-emerald-700/70 text-left">
+          <div class="text-xs font-bold text-emerald-300">🍵 RC-Reinigung bei Yoshimura (1🫘 &amp; ¥180)</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">Heilt permanenten Verstand-Schaden (+15% Max. Verstand)</div>
+        </button>
+        <button type="button" data-action="anteiku-defend" class="p-3 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-700/80 text-left">
+          <div class="text-xs font-bold text-red-200">⚔️ Anteiku gegen angreifende Ghoule verteidigen</div>
+          <div class="text-[10px] text-red-300/80 mt-0.5">Kampf • Sieg: +¥220, +140 RC &amp; +12 Anteiku-Ruf</div>
+        </button>
+      </div>
+      <div id="anteiku-log" class="text-[11px] font-mono-tech text-zinc-300 min-h-[20px]"></div>
+    </div>
+  </div>
+
+  <!-- TOAST & SPEICHER-NOTIZ -->
   <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-xl bg-zinc-950/95 border border-red-600 text-xs font-mono-tech text-white shadow-2xl"></div>
+  <div id="save-whisper-pill" aria-hidden="true" class="px-2.5 py-1 rounded-lg bg-zinc-950/90 border border-zinc-800 text-[10px] font-mono-tech text-zinc-400 shadow-lg">Akte aktualisiert.</div>
 
   <script>
     (function () {
       'use strict';
 
-      const GAME_VERSION = 'v0.3.1';
+      const GAME_VERSION = 'v0.4.0';
       const SAVE_KEY = 're_tokyo_v11';
+      const SEASONS = [
+        { id: 'spring', label: '🌸 Frühling', mood: 'Kirschblüten treiben über den Asphalt – und verfangen sich im Gitter.' },
+        { id: 'summer', label: '☀️ Sommer',   mood: 'Schwere Hitze flimmert über dem 20. Bezirk.' },
+        { id: 'autumn', label: '🍂 Herbst',   mood: 'Kühler Wind fegt trockenes Laub vor die Tür des Cafe:Re.' },
+        { id: 'winter', label: '❄️ Winter',   mood: 'Eisige Luft lässt den Kaffee im Glas noch wärmer wirken.' }
+      ];
+      const SAVE_WHISPERS = ['Akte aktualisiert.', 'Schatten gesichert.', 'Im Hinterzimmer notiert.'];
       const RC_TYPES = ['Ukaku', 'Koukaku', 'Rinkaku', 'Bikaku'];
       const QUINQUES = ['Yukimura 1/3', 'Doujima', 'Narukami', 'IXA', 'Scorpion 1/56', 'Arata-Fragment'];
       const RIVAL_NAMES = ['Asche-Wolf', 'Karmesin-Mantis', 'Silber-Klaue', 'Blut-Falke', 'Rost-Kiefer'];
@@ -1474,10 +1680,33 @@
       ];
 
       const REI_LORE_FRAGMENTS = [
-        { id: 'f1', title: 'Fragment I: Das leere Café', text: 'Vor dem Unfall war Rei nur eine stille Barista im 20. Bezirk. Der Duft von gerösteten Bohnen war das Einzige, was ihr ein Gefühl von Ruhe gab.' },
-        { id: 'f2', title: 'Fragment II: Die Transplantation', text: 'Nach dem Angriff im Dunkeln erwachte sie mit einem fremden Herzschlag im Brustkorb – und einem Hunger, der sich nicht mehr mit normalem Essen stillen ließ.' },
-        { id: 'f3', title: 'Fragment III: Die fremde Stimme', text: 'Immer wenn der Verstand bröckelt, hört sie ein leises Kichern hinter den Augen. Es erinnert sie daran, wie leicht die Barista-Fassade zerbrechen könnte.' },
-        { id: 'f4', title: 'Fragment IV: Zwischen zwei Welten', text: 'Weder ganz Mensch noch ganz Monster – Rei hält das Gleichgewicht in Tokio, solange sie selbst entscheidet, wer die Maske trägt.' }
+        { id: 'f1', title: 'Fragment I: Das leere Café', text: 'Vor dem Unfall war Rei nur eine stille Barista im 20. Bezirk. Der Duft von gerösteten Bohnen war das Einzige, was ihr ein Gefühl von Ruhe gab.', check: () => true },
+        { id: 'f2', title: 'Fragment II: Die Transplantation', text: 'Nach dem Angriff im Dunkeln erwachte sie mit einem fremden Herzschlag im Brustkorb – und einem Hunger, der sich nicht mehr mit normalem Essen stillen ließ.', check: () => true },
+        { id: 'f3', title: 'Fragment III: Die fremde Stimme', text: 'Immer wenn der Verstand bröckelt, hört sie ein leises Kichern hinter den Augen. Es erinnert sie daran, wie leicht die Barista-Fassade zerbrechen könnte.', check: () => true },
+        { id: 'f4', title: 'Fragment IV: Zwischen zwei Welten', text: 'Weder ganz Mensch noch ganz Monster – Rei hält das Gleichgewicht in Tokio, solange sie selbst entscheidet, wer die Maske trägt.', check: () => true },
+        { id: 'f5', title: 'Fragment V: Der erste Riss', reqText: 'Erfordert Kakuja Stufe 2', text: 'Die karmesinrote Rüstung frisst sich nicht nur über ihre Schultern – sie frisst sich auch in die Erinnerung daran, wie sich ein ruhiger Herzschlag anfühlt.', check: s => s.kakuja >= 2 },
+        { id: 'f6', title: 'Fragment VI: Warme Tassen im 20.', reqText: 'Erfordert 1 Anteiku-Verteidigung', text: 'Als sie das Anteiku verteidigte, merkte Rei zum ersten Mal, dass sie nicht nur für ihr eigenes Überleben kämpft.', check: s => (s.stats.anteikuDefenses || 0) >= 1 },
+        { id: 'f7', title: 'Fragment VII: Zwei Wochen Schatten', reqText: 'Ab Tag 14', text: 'Vierzehn Tage zwischen zwei Welten. Die Kunden im Cafe:Re kennen ihr Lächeln – aber niemand weiß, wie viele Masken im Keller liegen.', check: s => s.day >= 14 },
+        { id: 'f8', title: 'Fragment VIII: Das Spiegelbild', reqText: 'Mind. 3 Erinnerungs-Splitter', text: 'Die Stimme im Kopf klingt längst nicht mehr fremd. Sie klingt wie eine Entscheidung, die Rei jeden Tag aufs Neue trifft.', check: s => s.memoryShards.length >= 3 }
+      ];
+
+      const DONOR_TRAIL = [
+        { id: 'd1', title: 'Teil I: Die Nacht des Unfalls', reqText: '1 Erinnerungs-Splitter', text: 'Der Krankenwagen war laut, doch der Geruch nach Eisen und Regen war lauter. Jemand unterschrieb die Not-OP ohne Rückfrage.', check: s => s.memoryShards.length >= 1 },
+        { id: 'd2', title: 'Teil II: Akte ohne Namen', reqText: '3 Erinnerungs-Splitter', text: 'Auf dem Entlassungsschein fehlt der Name des leitenden Arztes. Nur eine kleine, handschriftliche Notiz: „Kanou – Rückruf offen.“', check: s => s.memoryShards.length >= 3 },
+        { id: 'd3', title: 'Teil III: Das fremde Echo', reqText: '5 Erinnerungs-Splitter', text: 'Wenn der Hunger groß ist, riecht selbst schwarzer Kaffee kurz nach süßem Rost. Was auch immer übertragen wurde – es war nicht still.', check: s => s.memoryShards.length >= 5 }
+      ];
+
+      const TOKYO_ARCHIVE = [
+        { id: 'a1', title: 'Akte: Die 24.-Bezirk-Legende', text: 'Seit Jahren berichten CCG-Späher von einem unendlichen Tunnelsystem unter Tokio. Niemand weiß, wie tief die Schächte wirklich reichen.' },
+        { id: 'a2', title: 'Zeitung: Erster Vorfall im 20. Bezirk', text: '„Ruhe vor dem Sturm? Anwohner loben die friedlichen Gassen – doch die Ermittlungen des CCG bleiben im Hintergrund aktiv.“' },
+        { id: 'a3', title: 'Dossier: HySy ArtMask Studio', text: 'Ein unscheinbarer Maskenladen im 4. Bezirk. Viele Ghoule beziehen dort ihre Identität – über den Besitzer Uta existieren kaum Akten.' },
+        { id: 'a4', title: 'Notiz: Die Stille vor der Drachen-Krise', text: 'Kurz bevor die Gerüchte über einen „Drachen“ aufkamen, sanken die Sichtungen in den äußeren Bezirken ungewöhnlich stark.' }
+      ];
+
+      const FACTION_LETTERS = [
+        { id: 'l_anteiku', sender: 'Yoshimura (Anteiku)', reqText: 'Anteiku-Ruf ≥ 25', text: '„Rei, danke für deine Hilfe im 20. Bezirk. Wenn der Regen zu laut wird, steht dir im Anteiku immer eine warme Tasse bereit.“', check: s => s.factions.anteiku >= 25 },
+        { id: 'l_clowns',  sender: 'Uta & Itori (Die Clowns)', reqText: 'Clowns-Ruf ≥ 20', text: '„Du spielst deine Rolle wirklich hübsch, Rei. Sobald du ein neues Gesicht brauchst – oder ein riskantes Gerücht – komm vorbei.“', check: s => s.factions.clowns >= 20 },
+        { id: 'l_aogiri',  sender: 'Unbekannter Kurier (Aogiri)', reqText: 'Aogiri-Ruf ≥ 20', text: '„Deine Stärke blieb im 11. Bezirk nicht unbemerkt. Wir behalten dich im Auge.“', check: s => s.factions.aogiri >= 20 }
       ];
 
       const MEMORY_SHARDS = [
@@ -1517,6 +1746,48 @@
       ];
 
       const PATCH_NOTES = [
+        { ver: 'v0.4.0', items: [
+          'Todesbotin & „Die Weiße Taube“: Die Elite-Einheit eskaliert jetzt nach jedem Sieg (höhere Stufe, mehr Beute & Quinque-Chance).',
+          'Respekt im Anteiku: Touka, Yoshimura & Yomo reagieren mit neuen Dialogzeilen auf deinen schwarzen Mantel.',
+          'Mantel-Silhouette im Kampf-Canvas: Dynamic-Cape-Animation für Rei, sobald der Rang „Todesbotin“ aktiv ist.',
+          'Karten-Dynamik: Radio-Pins auf dem SVG-Plan (Bonus-RC / weniger Heat), rote Razzia-Welle bei zu viel Aufmerksamkeit (doppelte Beute) & Schnell-Wechsel ins Anteiku.'
+        ]},
+        { ver: 'v0.3.9', items: [
+          'Todesbotin-Endgame: Furcht-Effekt (-15% Gegenschaden in den ersten 2 Runden), eigenes Mantel-Badge im Header & Spezial-Event „Die Weiße Taube“ auf der Karte (doppelte Quinque-Chance).',
+          'Interaktives Radio (3 Kanäle: NEWS, CCG, UG) direkt neben dem Ticker + Todesbotin-Schlagzeilen nach Bezirks-Eroberungen.',
+          'Kampf-Tiefe: Kagune-Schild (blockt 1 Treffer, +15% Kombo bei Bruch, CD 4), RC-Entladung (AoE bei sanityCap < 100%, -10% Verstand) & Panik-Flucht im Zwei-Ziele-Scharmützel.'
+        ]},
+        { ver: 'v0.3.8', items: [
+          'Rivalen-Stimme im Radio: Der Nachrichtenticker reagiert jetzt dynamisch auf deinen Spielstil (Todesbotin-Ruf, gegessene Ghoule, Anteiku-Verteidigungen, hohen CCG-Heat).',
+          'Neuer Rang „Todesbotin“ über SSS: Nach Erreichen von Rang SSS (Kampfkraft ≥ 220 oder Kakuja 5) im Status-Panel freischaltbar. Verleiht den langen schwarzen Mantel (weiblicher Black-Reaper-/Haise-Look im Manga-SVG) und +18% Kampfkraft.'
+        ]},
+        { ver: 'v0.3.7', items: [
+          'Zwei-Ziele-Scharmützel: Bei Raids kann ein zusätzlicher Späher oder (in schwereren Bezirken) ein zweiter Hauptgegner erscheinen. Ziel ist im Kampf frei wählbar.',
+          'Gegner essen (Kannibalismus): Fällt ein Ziel unter 25% HP, kannst du es essen (+RC, dauerhafte +Kraft, Hunger runter), verlierst aber Verstand.',
+          'Permanenter Verstand-Schaden: Zu viele gegessene Ghoule / RC-Überladung senken deinen maximalen Verstand (sanityCap).',
+          'RC-Reinigung bei Yoshimura im Anteiku & im Status-Panel: Stellt den maximalen Verstand gegen 1 Bohne & ¥180 wieder her.'
+        ]},
+        { ver: 'v0.3.6', items: [
+          'Reis Lore-Akte erweitert: Fragmente V–VIII schalten sich durch Meilensteine frei.',
+          'Spiegel-Gespräch bei wenig Verstand (< 35 %) im Cafe:Re + 3-teilige Mini-Story „Die Spur des Spenders“.',
+          'Tokio-Archiv (4 Zeitungsartikel & Akten), Fraktions-Briefe bei hohem Ruf & Untergruppe „Ruhige Stimmen“ im Flüster-Archiv.',
+          'Neue Begegnungen im Café Anteiku: Nishiki Nishio & Kimi sowie Yomo im Hinterzimmer (nachts).'
+        ]},
+        { ver: 'v0.3.5', items: [
+          'Sanfter Puls auf dem Masken-Button, sobald CCG-Heat ≥ 70 % und keine Maske aufgesetzt ist.',
+          'Film-Riss-Effekt im Kampf-Canvas bei aktivem Blutrausch (helle Manga-Kratzlinie).',
+          'Anteiku-Café besuchbar (Cafe:Re & 20. Bezirk): Triff Touka, Yoshimura & Hinami zum Reden, Aushelfen oder Verteidigen gegen angreifende Ghoule.'
+        ]},
+        { ver: 'v0.3.4', items: [
+          'Jahreszeiten-Wechsel (alle 14 Tage): Frühling, Sommer, Herbst & Winter mit eigenem Header-Badge und passender Stimmungszeile.',
+          'Neon-Flackern im Nacht-Modus: Dezentes karmesinrotes Flackern im Cafe:Re-Header bei Nacht.',
+          'Atmosphärische Speicher-Sprüche: Kurze Notiz beim Speichern („Akte aktualisiert.“, „Schatten gesichert.“).',
+          'Flüster-Archiv im Story-Tab: Sammelt automatisch besondere Rize-Flüstern-, Alptraum- und Nacht-Schicht-Erlebnisse.'
+        ]},
+        { ver: 'v0.3.3', items: [
+          'Automatischer Ghoul-Augen-Wechsel für die 3 GitHub-Porträts: rei_1–3.png wechseln bei Kakugan, Maske oder hohem Ghoul-Anteil automatisch auf reighoul_1–3.png.',
+          'Separates Masken-Icon direkt neben dem Porträt im Header, damit das Bild unverdeckt bleibt und die aktive Maske sofort sichtbar ist.'
+        ]},
         { ver: 'v0.3.1', items: [
           'Nacht-Schicht am Fenster im Ladenschluss-Event: Ruhige Alternative mit Chance auf kostenlose CCG-Bewegungsinfos, einen Erinnerungs-Splitter oder extra Verstand.'
         ]},
@@ -1599,7 +1870,7 @@
           text: 'Im strömenden Regen stolpert eine verletzte CCG-Kurierin durch die Gasse – ihr Quinque-Koffer klappert auf dem nassen Asphalt.',
           choices: [
             { label: '💼 Koffer abnehmen & weiter zur Jagd (+¥260, +8% Heat)', fn: () => { state.yen += 260; state.heat = Math.min(100, state.heat + 8); addLog('🌧️ CCG-Kurierin im Regen erleichtert (+¥260).'); openHuntAmbushChoice(); } },
-            { label: '🩺 Sie im Dunkeln liegen lassen (-6% Heat, +8% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 6); state.sanity = Math.min(100, state.sanity + 8); addLog('🌧️ Im Regen unentdeckt geblieben.'); } }
+            { label: '🩺 Sie im Dunkeln liegen lassen (-6% Heat, +8% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 6); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 8); addLog('🌧️ Im Regen unentdeckt geblieben.'); } }
           ]
         },
         bloodmoon: {
@@ -1607,7 +1878,7 @@
           text: 'Unter dem roten Blutmond kreischen zwei ausgehungerte Streuner-Ghoule vor dir – die Luft riecht metallisch nach Eisen und Wahnsinn.',
           choices: [
             { label: '🩸 In den Rausch stürzen (+160 RC, -25% Hunger, -8% Verstand)', fn: () => { state.rc += 160; state.hunger = Math.max(0, state.hunger - 25); state.sanity = Math.max(0, state.sanity - 8); state.balance = Math.min(100, state.balance + 8); addLog('🩸 Streuner-Ghoule unterm Blutmond zerfetzt (+160 RC).'); openHuntAmbushChoice(); } },
-            { label: '👁️ Zurückziehen (+10% Verstand, -5% Heat)', fn: () => { state.sanity = Math.min(100, state.sanity + 10); state.heat = Math.max(0, state.heat - 5); addLog('🩸 Dem Blutmond-Blutbad ausgewichen.'); } }
+            { label: '👁️ Zurückziehen (+10% Verstand, -5% Heat)', fn: () => { state.sanity = Math.min(state.sanityCap || 100, state.sanity + 10); state.heat = Math.max(0, state.heat - 5); addLog('🩸 Dem Blutmond-Blutbad ausgewichen.'); } }
           ]
         }
       };
@@ -1617,7 +1888,7 @@
           tag: 'ALTE REFLEXE // CAFE:RE', title: 'Ein fallendes Glas',
           text: 'Spät am Abend rutscht ein schweres Glas über die Theke. Deine Hand zuckt mit unmenschlicher Geschwindigkeit vor.',
           choices: [
-            { label: '🙂 Absichtlich daneben greifen (Tarnung: -5% Heat, +6% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 5); state.sanity = Math.min(100, state.sanity + 6); addLog('🙂 Menschliche Tarnung im Cafe:Re gewahrt.'); } },
+            { label: '🙂 Absichtlich daneben greifen (Tarnung: -5% Heat, +6% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 5); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 6); addLog('🙂 Menschliche Tarnung im Cafe:Re gewahrt.'); } },
             { label: '⚡ Reflexartig auffangen (+45 RC, +6% Ghoul, -4% Verstand)', fn: () => { state.rc += 45; state.balance = Math.min(100, state.balance + 6); state.sanity = Math.max(0, state.sanity - 4); addLog('⚡ Unmenschlicher Reflex – ein Gast starrt kurz ungläubig.'); } }
           ]
         },
@@ -1625,7 +1896,7 @@
           tag: 'ALTE REFLEXE // DUNKLE GASSE', title: 'Hand auf der Schulter',
           text: 'Ein Fremder legt dir im Vorbeigehen schwer die Hand auf die Schulter. Ein kalter Instinkt schreit auf.',
           choices: [
-            { label: '🙂 Ruhig ausweichen (-4% Heat, +5% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 4); state.sanity = Math.min(100, state.sanity + 5); addLog('🙂 Den Fremden ruhig abgeschüttelt.'); } },
+            { label: '🙂 Ruhig ausweichen (-4% Heat, +5% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 4); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 5); addLog('🙂 Den Fremden ruhig abgeschüttelt.'); } },
             { label: '🩸 Reflexartig Handgelenk verdrehen (+70 RC, +6% Heat, -6% Verstand)', fn: () => { state.rc += 70; state.heat = Math.min(100, state.heat + 6); state.sanity = Math.max(0, state.sanity - 6); addLog('🩸 Alte Reflexe übernehmen.'); } }
           ]
         }
@@ -1635,8 +1906,8 @@
         tag: 'RIZES FLÜSTERN // HALLUZINATION', title: 'Ein verlockender Deal',
         text: '„Warum hältst du dich noch zurück, Rei? Lass mich nur ein kleines bisschen spielen...“',
         choices: [
-          { label: '🩸 „Meinetwegen.“ (+180 RC, -12% Verstand, +1 Kampf-Buff)', fn: () => { state.rc += 180; state.sanity = Math.max(0, state.sanity - 12); state.activeBrew = { id: 'bluemountain', name: 'Rizes Blutdurst+', perfect: true }; addLog('🩸 Rizes Flüstern akzeptiert (+180 RC & starker DMG-Buff).'); } },
-          { label: '☕ Die Stimme ersticken (+10% Verstand, -5% Ghoul)', fn: () => { state.sanity = Math.min(100, state.sanity + 10); state.balance = Math.max(0, state.balance - 5); addLog('☕ Rizes Stimme erfolgreich verdrängt.'); } }
+          { label: '🩸 „Meinetwegen.“ (+180 RC, -12% Verstand, +1 Kampf-Buff)', fn: () => { state.rc += 180; state.sanity = Math.max(0, state.sanity - 12); state.activeBrew = { id: 'bluemountain', name: 'Rizes Blutdurst+', perfect: true }; recordWhisper('Rizes Flüstern', '„Warum hältst du dich noch zurück, Rei? Lass mich nur ein kleines bisschen spielen...“'); addLog('🩸 Rizes Flüstern akzeptiert (+180 RC & starker DMG-Buff).'); } },
+          { label: '☕ Die Stimme ersticken (+10% Verstand, -5% Ghoul)', fn: () => { state.sanity = Math.min(state.sanityCap || 100, state.sanity + 10); state.balance = Math.max(0, state.balance - 5); recordWhisper('Rizes Flüstern (abgewehrt)', '„Stille. Nicht heute.“'); addLog('☕ Rizes Stimme erfolgreich verdrängt.'); } }
         ]
       };
 
@@ -1645,11 +1916,20 @@
           tag: 'ALPTRAUM // MORGENGRAUEN', title: 'Das brennende Cafe:Re',
           text: 'Du wachst schweißgebadet auf. Im Traum standen die Theke und alle Tassen in tiefroten Flammen, während CCG-Sirenen näher kamen.',
           choices: [
-            { label: '☕ Sofort kalten Kaffee kochen (+10% Verstand, -1 Bohne)', fn: () => { state.beans = Math.max(0, state.beans - 1); state.sanity = Math.min(100, state.sanity + 10); addLog('☕ Nach einem Alptraum mit frischem Kaffee beruhigt.'); } },
-            { label: '🩸 Die Unruhe akzeptieren (+60 RC, +5% Ghoul)', fn: () => { state.rc += 60; state.balance = Math.min(100, state.balance + 5); addLog('🩸 Der Alptraum weckt deinen Hunger.'); } }
+            { label: '☕ Sofort kalten Kaffee kochen (+10% Verstand, -1 Bohne)', fn: () => { state.beans = Math.max(0, state.beans - 1); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 10); recordWhisper('Alptraum', 'Das Cafe:Re brannte in tiefroten Flammen, während draußen Sirenen heulten.'); addLog('☕ Nach einem Alptraum mit frischem Kaffee beruhigt.'); } },
+            { label: '🩸 Die Unruhe akzeptieren (+60 RC, +5% Ghoul)', fn: () => { state.rc += 60; state.balance = Math.min(100, state.balance + 5); recordWhisper('Alptraum', 'Die Flammen im Traum rochen nach Eisen und Kaffee.'); addLog('🩸 Der Alptraum weckt deinen Hunger.'); } }
           ]
         }
       ];
+
+      const MIRROR_EVENT = {
+        tag: 'SPIEGEL-GESPRÄCH // PSYCHOLOGIE', title: 'Das andere Gesicht im Glas',
+        text: 'Im dunklen Spiegel hinter der Theke starrt dich dein eigenes Gesicht zurück – nur ein Auge leuchtet tiefrot. „Wie lange willst du noch so tun, als wärst du harmlos?“',
+        choices: [
+          { label: '☕ „Ich halte das Gleichgewicht.“ (+14% Verstand, -8% Ghoul)', fn: () => { state.sanity = Math.min(state.sanityCap || 100, state.sanity + 14); state.balance = Math.max(10, state.balance - 8); recordQuietVoice('Spiegel (gehalten)', '„Ich entscheide, wann die Maske fällt.“'); addLog('🪞 Spiegel-Gespräch: Du hast dich selbst zurückgeholt (+14% Verstand).'); } },
+          { label: '🩸 „Lass mich los.“ (+120 RC, +10% Ghoul, -6% Verstand)', fn: () => { state.rc += 120; state.balance = Math.min(100, state.balance + 10); state.sanity = Math.max(0, state.sanity - 6); recordWhisper('Spiegelbild', '„Wie lange willst du noch so tun, als wärst du harmlos?“'); addLog('🪞 Spiegel-Gespräch: Die rote Seite wurde lauter (+120 RC).'); } }
+        ]
+      };
 
       const SPECIAL_GUEST_EVENTS = [
         {
@@ -1674,7 +1954,7 @@
         tag: 'HINTERZIMMER // GHOUL-VERMITTLUNG', title: 'Zwei Rivalen unter einem Dach',
         text: 'Ein Aogiri-Kurier und ein verletzter Streuner aus dem 20. Bezirk stehen sich im Hinterzimmer zähnefletschend gegenüber.',
         choices: [
-          { label: '🕊️ Den Streuner behalten (+12 Anteiku, +6% Verstand, -4 Aogiri)', fn: () => { state.factions.anteiku += 12; state.sanity = Math.min(100, state.sanity + 6); state.factions.aogiri -= 4; addLog('🕊️ Im Hinterzimmer den Streuner geschützt (+12 Anteiku).'); } },
+          { label: '🕊️ Den Streuner behalten (+12 Anteiku, +6% Verstand, -4 Aogiri)', fn: () => { state.factions.anteiku += 12; state.sanity = Math.min(state.sanityCap || 100, state.sanity + 6); state.factions.aogiri -= 4; addLog('🕊️ Im Hinterzimmer den Streuner geschützt (+12 Anteiku).'); } },
           { label: '🩸 Den Aogiri-Kurier decken (+12 Aogiri, +110 RC, +4% Heat)', fn: () => { state.factions.aogiri += 12; state.rc += 110; state.heat = Math.min(100, state.heat + 4); addLog('🩸 Im Hinterzimmer Aogiri gedeckt (+110 RC).'); } },
           { label: '⚖️ Strikt neutral bleiben & beide rausschicken (-6% Heat, +¥90)', fn: () => { state.heat = Math.max(0, state.heat - 6); state.yen += 90; addLog('⚖️ Neutrale Gastgeberin: Beide Rivalen gingen friedlich.'); } }
         ]
@@ -1684,7 +1964,7 @@
         tag: 'LADENSCHLUSS // CAFE:RE', title: 'Die letzte Runde',
         text: 'Die Lichter im 20. Bezirk flackern. Bevor du die Tür abschließt, entscheidest du, wie der Abend im Cafe:Re endet.',
         choices: [
-          { label: '🧹 Sauber machen (-8% Heat, +8% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 8); state.sanity = Math.min(100, state.sanity + 8); addLog('🧹 Ladenschluss: Das Café glänzt (-8% Heat, +8% Verstand).'); finishToggleToNight(); } },
+          { label: '🧹 Sauber machen (-8% Heat, +8% Verstand)', fn: () => { state.heat = Math.max(0, state.heat - 8); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 8); addLog('🧹 Ladenschluss: Das Café glänzt (-8% Heat, +8% Verstand).'); finishToggleToNight(); } },
           { label: '☕ Für einen späten Gast öffnen (+¥150, +3% Heat)', fn: () => { state.yen += 150; state.heat = Math.min(100, state.heat + 3); addLog('☕ Ladenschluss: Ein später Gast ließ großzügiges Trinkgeld da (+¥150).'); finishToggleToNight(); } },
           { label: '🛏️ Früh in den Keller gehen (Verletzung -1 Ph., +35 RC)', fn: () => { state.rc += 35; if (state.injury) { state.injury.phasesLeft -= 1; if (state.injury.phasesLeft <= 0) state.injury = null; } addLog('🛏️ Ladenschluss: Erholsame Ruhe im Keller (+35 RC).'); finishToggleToNight(); } },
           { label: '🪟 Nacht-Schicht am Fenster (Chance auf CCG-Infos oder Splitter)', fn: () => {
@@ -1692,15 +1972,18 @@
             if (roll < 0.45) {
               state.informantPhases += 2;
               state.heat = Math.max(0, state.heat - 4);
+              recordWhisper('Nacht-Schicht am Fenster', 'Zwischen Regen und Neonlicht zogen Schatten einer CCG-Patrouille vorbei.');
               addLog('🪟 Nacht-Schicht am Fenster: Im Regen eine CCG-Patrouille beobachtet (+2 Ph. Infos, -4% Heat).');
               showToast('🕵️ +2 Ph. CCG-Bewegungsinfos!');
             } else if (roll < 0.78 && state.memoryShards.length < MEMORY_SHARDS.length) {
               unlockRandomMemoryShard();
-              state.sanity = Math.min(100, state.sanity + 6);
+              state.sanity = Math.min(state.sanityCap || 100, state.sanity + 6);
+              recordWhisper('Nacht-Schicht am Fenster', 'Die nassen Scheiben spiegelten ein älteres, längst vergessenes Gesicht.');
               addLog('🪟 Nacht-Schicht am Fenster: Zwischen Neon und Regen kehrt eine Erinnerung zurück (+6% Verstand).');
             } else {
-              state.sanity = Math.min(100, state.sanity + 10);
+              state.sanity = Math.min(state.sanityCap || 100, state.sanity + 10);
               state.heat = Math.max(0, state.heat - 5);
+              recordWhisper('Nacht-Schicht am Fenster', 'Stille Straßen, kaltes Glas und das gleichmäßige Rauschen der Nacht.');
               addLog('🪟 Nacht-Schicht am Fenster: Nur Regen und ruhige Straßen (+10% Verstand, -5% Heat).');
               showToast('🪟 Ruhige Nacht (+10% Verstand)');
             }
@@ -1718,7 +2001,7 @@
       const CAFE_HELP_QUESTS = [
         { id: 'hide_ghoul', title: 'Gast im Keller verstecken',      type: 'phases', needed: 2, desc: 'Ein verfolgter Ghoul bittet um 2 Phasen Unterschlupf im Keller.', rewardText: '+¥220, +90 RC, +10 Anteiku', apply: () => { state.yen += 220; state.rc += 90; state.factions.anteiku += 10; } },
         { id: 'smuggle_4',  title: 'Diskretes Päckchen (4. Bezirk)', type: 'raid', targetDistrict: 4, needed: 1, desc: 'Übergib ein Päckchen während eines Raids im 4. Bezirk.', rewardText: '+¥280, +110 RC, +8 Clowns', apply: () => { state.yen += 280; state.rc += 110; state.factions.clowns += 8; } },
-        { id: 'rescue_11',  title: 'Vermisste im 11. Bezirk',        type: 'raid', targetDistrict: 11, needed: 1, desc: 'Eine Stammkundin vermisst ihre Schwester (1 Raid im 11.).', rewardText: '+¥340, +12% Verstand, +12 Anteiku', apply: () => { state.yen += 340; state.sanity = Math.min(100, state.sanity + 12); state.factions.anteiku += 12; } }
+        { id: 'rescue_11',  title: 'Vermisste im 11. Bezirk',        type: 'raid', targetDistrict: 11, needed: 1, desc: 'Eine Stammkundin vermisst ihre Schwester (1 Raid im 11.).', rewardText: '+¥340, +12% Verstand, +12 Anteiku', apply: () => { state.yen += 340; state.sanity = Math.min(state.sanityCap || 100, state.sanity + 12); state.factions.anteiku += 12; } }
       ];
 
       const RESTAURANT_FIGHTERS = [
@@ -1742,8 +2025,14 @@
         return {
           day: 1, phase: 'day', actionsLeft: 4, weather: 'clear', nextWeather: 'rain',
           yen: 450, rc: 120, beans: 10, heat: 12,
-          sanity: 85, hunger: 30, balance: 45,
+          sanity: 85, sanityCap: 100, ghoulsEaten: 0, devourPowerBonus: 0, hunger: 30, balance: 45,
           kakuja: 0, kakujaForm: null, rcDense: 0, kakuhouHard: 0,
+          reaperUnlocked: false,
+          radioChannel: 'news',
+          radioPin: null,
+          whiteDoveEvent: null,
+          whiteDoveLevel: 1,
+          reaperLastConquest: null,
           kakuhouExtracts: 0,
           combatStance: 'aggressive',
           activeMask: 'none', maskOn: false, ownedMasks: ['none'],
@@ -1775,13 +2064,15 @@
           factions: { anteiku: 15, aogiri: 0, clowns: 5, ccg: 0 },
           storyAct: 1, ngPlus: 1, endlessRecord: 0,
           memoryShards: [],
+          whisperArchive: [],
+          quietVoices: [],
           achievements: [],
           nemesis: { level: 0, track: 10, wins: 0, arataDefeated: false, title: '' },
           skillUsage: { slash: 0, whirl: 0, regen: 0, kakuja: 0, combo: 0 },
           logs: ['Willkommen im Cafe:Re (20. Bezirk). Dein Doppelleben als Halb-Ghoul beginnt.'],
-          stats: { bossesDefeated: 0, cochleaWins: 0, auctionsWon: 0, smallTalks: 0, expeditionsDone: 0, perfectBrews: 0, defensesWon: 0, huntsDone: 0, rageRampages: 0, restaurantWins: 0, helpQuestsDone: 0, owlDefenses: 0, weeklyBossWins: 0 },
+          stats: { bossesDefeated: 0, cochleaWins: 0, auctionsWon: 0, smallTalks: 0, expeditionsDone: 0, perfectBrews: 0, defensesWon: 0, huntsDone: 0, rageRampages: 0, restaurantWins: 0, helpQuestsDone: 0, owlDefenses: 0, weeklyBossWins: 0, anteikuDefenses: 0 },
           lastRampageDistrict: null,
-          customPortrait: { enabled: false, dataUrl: null, reactiveOverlay: true },
+          customPortrait: { enabled: false, dataUrl: null, presetIndex: null, reactiveOverlay: true },
           settings: { viewMode: 'auto', soundFx: true, weatherFx: true, tabAnim: true, glitchFx: true, autoMask: true, typewriterFx: true, audioEnabled: false, audioVol: 40 }
         };
       }
@@ -1805,6 +2096,8 @@
             lockdowns: p.lockdowns || {},
             businesses: p.businesses || [],
             memoryShards: p.memoryShards || [],
+            whisperArchive: Array.isArray(p.whisperArchive) ? p.whisperArchive : [],
+            quietVoices: Array.isArray(p.quietVoices) ? p.quietVoices : [],
             masteries: p.masteries || [],
             dailyQuests: Array.isArray(p.dailyQuests) && p.dailyQuests.length ? p.dailyQuests : def.dailyQuests,
             customPortrait: { ...def.customPortrait, ...(p.customPortrait || {}) },
@@ -1817,14 +2110,50 @@
           if (merged.bounty && !merged.bounty.rumor) {
             merged.bounty.rumor = BOUNTY_RUMORS[0];
           }
+          if (typeof merged.sanityCap !== 'number') merged.sanityCap = 100;
+          if (typeof merged.ghoulsEaten !== 'number') merged.ghoulsEaten = 0;
+          if (typeof merged.devourPowerBonus !== 'number') merged.devourPowerBonus = 0;
+          if (typeof merged.reaperUnlocked !== 'boolean') merged.reaperUnlocked = false;
+          if (!merged.radioChannel) merged.radioChannel = 'news';
+          if (typeof merged.whiteDoveLevel !== 'number') merged.whiteDoveLevel = 1;
           return merged;
         } catch (err) {
           return def;
         }
       }
 
+      let saveWhisperTimer = null;
+      function showSaveWhisper() {
+        const pill = document.getElementById('save-whisper-pill');
+        if (!pill) return;
+        pill.textContent = SAVE_WHISPERS[Math.floor(Math.random() * SAVE_WHISPERS.length)];
+        pill.classList.add('show');
+        clearTimeout(saveWhisperTimer);
+        saveWhisperTimer = setTimeout(() => pill.classList.remove('show'), 1400);
+      }
+
       function saveState() {
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          showSaveWhisper();
+        } catch (err) { /* ignore */ }
+      }
+
+      function getCurrentSeason() {
+        const idx = Math.floor(((state.day || 1) - 1) / 14) % SEASONS.length;
+        return SEASONS[idx] || SEASONS[0];
+      }
+
+      function recordWhisper(source, text) {
+        if (!Array.isArray(state.whisperArchive)) state.whisperArchive = [];
+        state.whisperArchive.unshift({ day: state.day || 1, source, text });
+        if (state.whisperArchive.length > 24) state.whisperArchive.length = 24;
+      }
+
+      function recordQuietVoice(source, text) {
+        if (!Array.isArray(state.quietVoices)) state.quietVoices = [];
+        state.quietVoices.unshift({ day: state.day || 1, source, text });
+        if (state.quietVoices.length > 24) state.quietVoices.length = 24;
       }
 
       let state = loadState();
@@ -1997,7 +2326,9 @@
           const pool = state.heat >= 70
             ? MOOD_LINES.heat
             : (MOOD_LINES[state.weather] || (state.phase === 'night' ? MOOD_LINES.night : MOOD_LINES.day));
-          moodEl.textContent = pool[(state.day || 1) % pool.length];
+          moodEl.textContent = state.weather === 'clear'
+            ? getCurrentSeason().mood
+            : pool[(state.day || 1) % pool.length];
         }
 
         const steam = document.getElementById('cafe-steam');
@@ -2085,6 +2416,7 @@
       }
 
       function getRankTitle() {
+        if (state.reaperUnlocked) return 'Rang X // Todesbotin';
         const pwr = getPlayerPower();
         if (pwr >= 180 || state.kakuja >= 4) return 'Rang SSS // Blutrote Legende';
         if (pwr >= 135 || state.kakuja >= 2) return 'Rang SS // Karmesin-Schatten';
@@ -2111,9 +2443,10 @@
         const squadFreePower = ignoreSquad ? 0 : state.squad.filter(s => s.busyPhases <= 0).reduce((a, b) => a + b.power, 0);
         const aogiriBonus = state.factions.aogiri >= 25 ? 1.15 : 1.0;
         const trophyBonus = (state.trophies || []).length * 8;
-        let base = 42 + state.kakuja * 22 + (state.rcDense || 0) * 12 + maskBonus + Math.round(squadFreePower * 0.55 * aogiriBonus) + trophyBonus;
+        let base = 42 + state.kakuja * 22 + (state.rcDense || 0) * 12 + (state.devourPowerBonus || 0) + maskBonus + Math.round(squadFreePower * 0.55 * aogiriBonus) + trophyBonus;
         if (state.skills.includes('chimera')) base = Math.round(base * 1.18);
         if (state.kakujaForm === 'reaper') base = Math.round(base * 1.25);
+        if (state.reaperUnlocked) base = Math.round(base * 1.18);
         if (state.masteries.includes('m_hunts')) base = Math.round(base * 1.08);
         base = Math.round(base * getAttireObj().dmgMult);
         if (state.injury && state.injury.id === 'rc_fatigue') base = Math.round(base * 0.85);
@@ -2147,12 +2480,28 @@
         if (unlocked > 0) showToast('🏆 ' + unlocked + ' neuer Erfolg!');
       }
 
+      function getMaskIconSvg(maskId) {
+        let shape = '';
+        if (maskId === 'eyepatch') shape = '<rect x="26" y="34" width="48" height="32" rx="8" fill="#18181b" stroke="#dc2626" stroke-width="4"/><path d="M12 50 L88 50" stroke="#71717a" stroke-width="5"/><line x1="36" y1="68" x2="64" y2="68" stroke="#e4e4e7" stroke-width="3" stroke-dasharray="4 3"/>';
+        else if (maskId === 'rabbit') shape = '<path d="M30 42 L34 10 L46 38 M54 38 L66 10 L70 42" fill="#18181b" stroke="#dc2626" stroke-width="3.5"/><path d="M22 44 Q50 32 78 44 L72 78 Q50 90 28 78 Z" fill="#18181b" stroke="#f4f4f5" stroke-width="3"/><circle cx="39" cy="56" r="5" fill="#dc2626"/><circle cx="61" cy="56" r="5" fill="#dc2626"/>';
+        else if (maskId === 'crow') shape = '<path d="M20 40 Q50 28 80 40 L50 88 Z" fill="#18181b" stroke="#a1a1aa" stroke-width="3.5"/><circle cx="39" cy="48" r="4.5" fill="#dc2626"/><circle cx="61" cy="48" r="4.5" fill="#dc2626"/>';
+        else if (maskId === 'jester') shape = '<ellipse cx="50" cy="52" rx="28" ry="30" fill="#f4f4f5" stroke="#18181b" stroke-width="3"/><path d="M30 62 Q50 80 70 62" fill="none" stroke="#dc2626" stroke-width="4.5"/><circle cx="39" cy="44" r="5" fill="#0a0a0c"/><circle cx="61" cy="44" r="5" fill="#dc2626"/>';
+        else if (maskId === 'oni') shape = '<path d="M28 32 L18 10 L38 24 M72 32 L82 10 L62 24" fill="#dc2626"/><path d="M22 40 Q50 28 78 40 L72 80 Q50 90 28 80 Z" fill="#991b1b" stroke="#fda4af" stroke-width="3"/><circle cx="39" cy="52" r="5" fill="#fef08a"/><circle cx="61" cy="52" r="5" fill="#fef08a"/>';
+        else if (maskId === 'gas') shape = '<path d="M22 44 Q50 34 78 44 L74 78 Q50 88 26 78 Z" fill="#27272a" stroke="#71717a" stroke-width="3.5"/><circle cx="38" cy="62" r="8.5" fill="#0a0a0c" stroke="#dc2626" stroke-width="2.5"/><circle cx="62" cy="62" r="8.5" fill="#0a0a0c" stroke="#dc2626" stroke-width="2.5"/>';
+        else if (maskId === 'porcelain') shape = '<ellipse cx="50" cy="52" rx="28" ry="31" fill="#fafafa" stroke="#d4d4d8" stroke-width="3"/><path d="M50 22 L44 46 L56 68" stroke="#18181b" stroke-width="2.8" fill="none"/><circle cx="39" cy="48" r="4.5" fill="#0a0a0c"/><circle cx="61" cy="48" r="4.5" fill="#dc2626"/>';
+        else if (maskId === 'centipede') shape = '<path d="M20 44 L80 44 L72 80 L50 88 L28 80 Z" fill="#18181b" stroke="#e11d48" stroke-width="3.5"/><path d="M30 58 L70 58 M36 70 L64 70" stroke="#fda4af" stroke-width="3"/>';
+        else if (maskId === 'owl') shape = '<ellipse cx="50" cy="52" rx="30" ry="32" fill="#18181b" stroke="#dc2626" stroke-width="3.5"/><circle cx="50" cy="48" r="10" fill="#0a0a0c" stroke="#e11d48" stroke-width="3.5"/><circle cx="50" cy="48" r="4" fill="#e11d48"/>';
+        else return '';
+        return '<svg viewBox="0 0 100 100" class="w-full h-full block">' + shape + '</svg>';
+      }
+
       function getReiSvg() {
         const kakugan = state.balance >= 55 || state.hunger >= 60 || state.maskOn;
         const kakuja = state.kakuja;
         const chimera = state.skills.includes('chimera');
         const mask = state.maskOn ? state.activeMask : 'none';
-        const coatDark = state.phase === 'night' || state.maskOn;
+        const isReaper = !!state.reaperUnlocked;
+        const coatDark = isReaper || state.phase === 'night' || state.maskOn;
 
         let maskLayer = '';
         if (mask === 'eyepatch') maskLayer = '<rect x="33" y="42" width="16" height="12" rx="3" fill="#0a0a0c" stroke="#dc2626" stroke-width="1.5"/><path d="M22 46 L78 46" stroke="#18181b" stroke-width="2.5"/><path d="M35 66 Q50 74 65 66" fill="#0a0a0c" stroke="#a1a1aa" stroke-width="1.5"/>';
@@ -2176,8 +2525,8 @@
         return '<svg viewBox="0 0 100 100" class="w-full h-full block">' +
           '<defs><radialGradient id="reiBg" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="' + bgStop + '"/><stop offset="100%" stop-color="#0a0a0c"/></radialGradient></defs>' +
           '<rect width="100" height="100" fill="url(#reiBg)"/>' + auraPath + chimeraPath +
-          '<path d="M16 100 Q24 76 50 76 Q76 76 84 100 Z" fill="' + (coatDark ? '#111114' : '#27272a') + '" stroke="' + (coatDark ? '#dc2626' : '#52525b') + '" stroke-width="1.4"/>' +
-          '<path d="M42 76 L50 92 L58 76" fill="#f4f4f5" opacity="' + (coatDark ? '0.2' : '0.9') + '"/>' +
+          '<path d="' + (isReaper ? 'M10 100 L22 72 L50 75 L78 72 L90 100 Z' : 'M16 100 Q24 76 50 76 Q76 76 84 100 Z') + '" fill="' + (isReaper ? '#050507' : (coatDark ? '#111114' : '#27272a')) + '" stroke="' + (isReaper ? '#dc2626' : (coatDark ? '#dc2626' : '#52525b')) + '" stroke-width="' + (isReaper ? '1.8' : '1.4') + '"/>' +
+          (isReaper ? '<path d="M22 72 L36 62 L44 76 L50 96 L56 76 L64 62 L78 72" fill="#0a0a0c" stroke="#52525b" stroke-width="1.2"/>' : '<path d="M42 76 L50 92 L58 76" fill="#f4f4f5" opacity="' + (coatDark ? '0.2' : '0.9') + '"/>') +
           '<path d="M22 46 Q20 18 50 15 Q80 18 78 46 L82 86 L18 86 Z" fill="#070709"/>' +
           '<path d="M31 44 Q31 74 50 76 Q69 74 69 44 Q69 26 50 26 Q31 26 31 44 Z" fill="#f5e6dc"/>' +
           '<ellipse cx="41" cy="49" rx="4.5" ry="3.2" fill="' + eyeFill + '"/><circle cx="41" cy="49" r="2.2" fill="' + irisFill + '"/>' +
@@ -2328,6 +2677,12 @@
           rumor: BOUNTY_RUMORS[Math.floor(Math.random() * BOUNTY_RUMORS.length)]
         };
         state.rumor = RUMOR_POOL[Math.floor(Math.random() * RUMOR_POOL.length)];
+        const pinD = DISTRICTS[Math.floor(Math.random() * DISTRICTS.length)];
+        state.radioPin = {
+          districtId: pinD.id,
+          type: Math.random() < 0.5 ? 'rc' : 'stealth',
+          label: Math.random() < 0.5 ? '+35% RC' : '-25% Heat'
+        };
         if (state.day % 7 === 0) {
           const isKing = Math.random() < 0.5;
           state.weeklyBoss = {
@@ -2404,6 +2759,16 @@
             }
           }
         });
+
+        if (state.reaperUnlocked && !state.whiteDoveEvent && Math.random() < 0.25) {
+          const wdDist = DISTRICTS[Math.floor(Math.random() * DISTRICTS.length)];
+          state.whiteDoveEvent = { districtId: wdDist.id, phasesLeft: 3, level: state.whiteDoveLevel || 1 };
+          addLog('🕊️ SPEZIAL-EVENT: „Die Weiße Taube“ (Stufe ' + (state.whiteDoveLevel || 1) + ') sucht im ' + wdDist.name + ' gezielt nach dem schwarzen Mantel!');
+          showToast('🕊️ „Die Weiße Taube“ auf der Karte!');
+        } else if (state.whiteDoveEvent) {
+          state.whiteDoveEvent.phasesLeft -= 1;
+          if (state.whiteDoveEvent.phasesLeft <= 0) state.whiteDoveEvent = null;
+        }
 
         if (!state.operationOwl && (state.kakuja >= 3 || state.heat >= 75) && Math.random() < 0.2) {
           state.operationOwl = { wavesLeft: 3, phasesLeft: 3 };
@@ -2538,7 +2903,7 @@
         const perfect = !quick && brewMini.pos >= 41 && brewMini.pos <= 59;
         state.activeBrew = { id: b.id, name: perfect ? (b.name + '+') : b.name, perfect };
         if (perfect) {
-          state.sanity = Math.min(100, state.sanity + 8); state.yen += 150; state.stats.perfectBrews += 1;
+          state.sanity = Math.min(state.sanityCap || 100, state.sanity + 8); state.yen += 150; state.stats.perfectBrews += 1;
           playSfx('heal'); addLog('☕ PERFEKTE EXTRAKTION! ' + b.name + '+ gebrüht (+8% Verstand, +¥150).');
           showToast('✨ Perfekte Extraktion! ' + b.name + '+ & +¥150!');
         } else {
@@ -2551,7 +2916,7 @@
       const AUCTION_ITEMS = [
         { name: 'Hochreines RC-Konzentrat', desc: 'Gewährt sofort +260 RC-Zellen.', apply: () => { state.rc += 260; } },
         { name: 'Erbeutete Quinque-Kiste',  desc: 'Fügt deinem Tresor eine seltene Quinque hinzu.', apply: () => { state.quinques.push({ id: 'q_' + Date.now(), name: QUINQUES[Math.floor(Math.random() * QUINQUES.length)], value: 360 }); } },
-        { name: 'Schmuggel-Kaffeebohnen',   desc: 'Gewährt +14 edle Kaffeebohnen & +12% Verstand.', apply: () => { state.beans += 14; state.sanity = Math.min(100, state.sanity + 12); } }
+        { name: 'Schmuggel-Kaffeebohnen',   desc: 'Gewährt +14 edle Kaffeebohnen & +12% Verstand.', apply: () => { state.beans += 14; state.sanity = Math.min(state.sanityCap || 100, state.sanity + 12); } }
       ];
 
       function openAuctionModal() {
@@ -2578,7 +2943,9 @@
         endlessFloor: 1, endlessLootYen: 0, endlessLootRc: 0,
         rage: false, enemyIsHuman: false, huntKills: [], fleeOffered: false,
         scentLevel: 0, ambushType: 'open', overloadTurns: 0, overloadUsed: false,
-        terrain: null,
+        terrain: null, filmTearAlpha: 0,
+        shieldActive: false, cdShield: 0, fearTurns: 0,
+        targets: [], activeTarget: 0, scoutKilledFirst: false,
         pHp: 120, pMaxHp: 120, eHp: 100, eMaxHp: 100, eDmg: 15,
         enemyName: '', enemyType: 'Ukaku', enemyIsCcg: false,
         combo: 0, cdWhirl: 0, cdRegen: 0, cdKakuja: 0, bleedTurns: 0,
@@ -2660,6 +3027,25 @@
         });
       }
 
+      function syncCombatActiveTarget() {
+        if (!combat.targets || !combat.targets.length) return;
+        const cur = combat.targets[combat.activeTarget];
+        if (!cur || cur.hp <= 0) {
+          const nextIdx = combat.targets.findIndex(t => t.hp > 0);
+          if (nextIdx >= 0) combat.activeTarget = nextIdx;
+        }
+        const t = combat.targets[combat.activeTarget];
+        if (t) {
+          combat.enemyName = t.name;
+          combat.enemyType = t.rcType;
+          combat.enemyIsCcg = !!t.isCcg;
+          combat.enemyIsHuman = !!t.isHuman;
+          combat.eHp = t.hp;
+          combat.eMaxHp = t.maxHp;
+          combat.eDmg = t.dmg;
+        }
+      }
+
       function openCombat(cfg) {
         combat.active = true; combat.mode = cfg.mode || 'raid'; combat.districtId = cfg.districtId || 20;
         combat.wave = cfg.wave || 1; combat.maxWaves = cfg.maxWaves || 1; combat.endlessFloor = cfg.endlessFloor || 1;
@@ -2667,6 +3053,24 @@
         combat.enemyIsCcg = !!cfg.enemyIsCcg; combat.enemyIsHuman = !!cfg.enemyIsHuman; combat.fleeOffered = false;
         combat.overloadTurns = 0; combat.overloadUsed = false;
         combat.terrain = getCombatTerrain(combat.districtId);
+        combat.filmTearAlpha = combat.rage ? 1 : 0;
+        combat.shieldActive = false; combat.cdShield = 0;
+        combat.fearTurns = (state.reaperUnlocked && (combat.mode === 'raid' || combat.mode === 'hunt')) ? 2 : 0;
+        combat.scoutKilledFirst = false;
+        combat.activeTarget = 0;
+        combat.targets = [{
+          name: cfg.enemyName, rcType: cfg.enemyType || 'Ukaku',
+          isCcg: !!cfg.enemyIsCcg, isHuman: !!cfg.enemyIsHuman, isScout: false,
+          hp: cfg.enemyHp, maxHp: cfg.enemyHp, dmg: cfg.enemyDmg
+        }];
+        if (cfg.secondEnemy) {
+          combat.targets.push({
+            name: cfg.secondEnemy.name, rcType: cfg.secondEnemy.rcType || 'Ukaku',
+            isCcg: !!cfg.secondEnemy.isCcg, isHuman: !!cfg.secondEnemy.isHuman,
+            isScout: !!cfg.secondEnemy.isScout,
+            hp: cfg.secondEnemy.hp, maxHp: cfg.secondEnemy.hp, dmg: cfg.secondEnemy.dmg
+          });
+        }
         combat.pMaxHp = getPlayerMaxHp();
         const safeBonus = state.districts[combat.districtId]?.safehouse ? Math.round(combat.pMaxHp * 0.1) : 0;
         combat.pHp = (cfg.keepHp && cfg.keepHp > 0) ? Math.min(combat.pMaxHp, cfg.keepHp + safeBonus) : combat.pMaxHp;
@@ -2678,9 +3082,12 @@
         document.getElementById('combat-title').textContent = cfg.title || cfg.enemyName;
         document.getElementById('combat-e-name').textContent = cfg.enemyName;
         document.getElementById('combat-rc-badge').textContent = 'Typ: ' + combat.enemyType;
+        const fearNote = combat.fearTurns > 0 ? ' „Das… ist der schwarze Mantel!“ (Furcht: -15% Gegenschaden, 2 Rd.)' : '';
         document.getElementById('combat-log').textContent = combat.rage
           ? '🩸 BLUTRAUSCH! Dein Verstand setzt aus – du greifst blindlings an (+75% Schaden, kein Rückzug)!'
-          : ('Kampf gegen ' + cfg.enemyName + ' beginnt!');
+          : (combat.targets.length > 1
+            ? ('⚔️ Zwei-Ziele-Gefecht! ' + combat.targets[0].name + ' & ' + combat.targets[1].name + ' stehen vor dir!' + fearNote)
+            : ('Kampf gegen ' + cfg.enemyName + ' beginnt!' + fearNote));
         document.getElementById('combat-actions').classList.remove('hidden');
         document.getElementById('combat-next-wave').classList.add('hidden');
         document.getElementById('combat-endless-choice').classList.add('hidden');
@@ -2695,12 +3102,34 @@
       }
 
       function updateCombatUI() {
+        syncCombatActiveTarget();
         document.getElementById('combat-p-hp').textContent = combat.pHp + '/' + combat.pMaxHp;
         document.getElementById('combat-p-bar').style.width = Math.max(0, (combat.pHp / combat.pMaxHp) * 100) + '%';
+        document.getElementById('combat-e-name').textContent = combat.enemyName;
         document.getElementById('combat-e-hp').textContent = combat.eHp + '/' + combat.eMaxHp;
         document.getElementById('combat-e-bar').style.width = Math.max(0, (combat.eHp / combat.eMaxHp) * 100) + '%';
         document.getElementById('combat-combo-val').textContent = combat.combo + '%';
         document.getElementById('combat-combo-bar').style.width = combat.combo + '%';
+
+        const t2Box = document.getElementById('combat-target2-box');
+        const tTabs = document.getElementById('combat-target-tabs');
+        if (combat.targets && combat.targets.length > 1) {
+          const t0 = combat.targets[0];
+          const t1 = combat.targets[1];
+          t2Box.classList.remove('hidden');
+          tTabs.classList.remove('hidden');
+          document.getElementById('combat-e2-name').textContent = (t1.isScout ? '👁️ ' : '⚔️ ') + t1.name;
+          document.getElementById('combat-e2-hp').textContent = t1.hp > 0 ? (t1.hp + '/' + t1.maxHp) : 'BESIEGT';
+          const b0 = document.getElementById('btn-target-0');
+          const b1 = document.getElementById('btn-target-1-tab');
+          b0.textContent = t0.hp > 0 ? ('1: ' + t0.name.split(' ')[0]) : '1: KO';
+          b1.textContent = t1.hp > 0 ? ('2: ' + (t1.isScout ? 'Späher' : t1.name.split(' ')[0])) : '2: KO';
+          b0.className = 'py-0.5 rounded border ' + (combat.activeTarget === 0 ? 'border-red-500 bg-red-950/70 text-white font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-400');
+          b1.className = 'py-0.5 rounded border ' + (combat.activeTarget === 1 ? 'border-red-500 bg-red-950/70 text-white font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-400');
+        } else {
+          t2Box.classList.add('hidden');
+          tTabs.classList.add('hidden');
+        }
 
         const tBadge = document.getElementById('combat-terrain-badge');
         if (tBadge) {
@@ -2731,6 +3160,8 @@
 
         const flags = [];
         if (combat.bleedTurns > 0) flags.push('🩸 Blutung (' + combat.bleedTurns + ')');
+        if (combat.shieldActive) flags.push('🛡️ Schild aktiv');
+        if (combat.fearTurns > 0) flags.push('🖤 Furcht (' + combat.fearTurns + ')');
         if (combat.overloadTurns > 0) flags.push('⚡ Überladung (' + combat.overloadTurns + ')');
         if (combat.mode === 'restaurant_solo') flags.push('🍷 SOLO (Kein Trupp)');
         document.getElementById('combat-status-flags').textContent = flags.join(' • ');
@@ -2743,6 +3174,15 @@
 
         document.getElementById('btn-skill-whirl').disabled = combat.cdWhirl > 0;
         document.getElementById('cd-whirl').textContent = combat.cdWhirl > 0 ? ('CD: ' + combat.cdWhirl) : 'Blutung • CD 2';
+        const shBtn = document.getElementById('btn-skill-shield');
+        if (shBtn) {
+          shBtn.disabled = combat.cdShield > 0 || combat.shieldActive;
+          document.getElementById('cd-shield').textContent = combat.shieldActive ? 'AKTIV' : (combat.cdShield > 0 ? ('CD: ' + combat.cdShield) : 'Blockt 1 Hit • CD 4');
+        }
+        const rcbBtn = document.getElementById('btn-skill-rcburst');
+        if (rcbBtn) {
+          rcbBtn.classList.toggle('hidden', (state.sanityCap || 100) >= 100);
+        }
         document.getElementById('btn-skill-regen').disabled = combat.cdRegen > 0;
         document.getElementById('cd-regen').textContent = combat.cdRegen > 0 ? ('CD: ' + combat.cdRegen) : '+30% HP • CD 3';
         const canKak = (state.kakuja >= 1 || combat.rage) && combat.cdKakuja <= 0;
@@ -2750,6 +3190,16 @@
         document.getElementById('cd-kakuja').textContent = (state.kakuja < 1 && !combat.rage) ? 'Benötigt Kakuja 1' : (combat.cdKakuja > 0 ? ('CD: ' + combat.cdKakuja) : 'Massiver DMG • CD 3');
         document.getElementById('btn-skill-combo').disabled = combat.combo < 100 || combat.mode === 'restaurant_solo';
         document.getElementById('cd-combo').textContent = combat.mode === 'restaurant_solo' ? 'Im Solo gesperrt' : (combat.combo >= 100 ? 'BEREIT! (100%)' : ('Lade (' + combat.combo + '%)'));
+
+        const devBtn = document.getElementById('btn-skill-devour');
+        const devLbl = document.getElementById('cd-devour');
+        if (devBtn && devLbl) {
+          const canDevour = combat.eHp > 0 && combat.eHp <= Math.ceil(combat.eMaxHp * 0.25);
+          devBtn.disabled = !canDevour;
+          devLbl.textContent = canDevour
+            ? (combat.enemyIsCcg ? 'Verboten? +RC / -Verstand' : 'JETZT! +RC, +Kraft, -Verstand')
+            : 'Ab <25% HP verfügbar';
+        }
       }
 
       function spawnCombatFx(text, color, onEnemy = true) {
@@ -2770,6 +3220,7 @@
 
       function handleCombatTurn(skill) {
         if (!combat.active) return;
+        syncCombatActiveTarget();
         if (skill === 'retreat') {
           if (combat.rage) {
             const ctrlBonus = (combat.terrain && combat.terrain.id === 'blackout') ? 15 : 0;
@@ -2780,9 +3231,15 @@
               updateCombatUI(); return;
             }
             const blindDmg = Math.round(getPlayerPower() * 0.9);
-            combat.eHp = Math.max(0, combat.eHp - blindDmg);
+            const cur = combat.targets[combat.activeTarget];
+            cur.hp = Math.max(0, cur.hp - blindDmg);
+            combat.eHp = cur.hp;
             spawnCombatFx('-' + blindDmg, '#e11d48', true); playSfx('slash'); triggerHitFX(true);
-            if (combat.eHp <= 0) { handleCombatVictory('🩸 Kontrollverlust! Blindling erledigt!'); return; }
+            if (cur.hp <= 0) {
+              if (cur.isScout) combat.scoutKilledFirst = true;
+              if (combat.targets.every(t => t.hp <= 0)) { handleCombatVictory('🩸 Kontrollverlust! Blindlings erledigt!'); return; }
+              syncCombatActiveTarget();
+            }
             const eHit = Math.max(4, Math.round(combat.eDmg * (state.skills.includes('owl') ? 0.85 : 1)));
             combat.pHp = Math.max(0, combat.pHp - eHit); spawnCombatFx('-' + eHit, '#fda4af', false);
             document.getElementById('combat-log').textContent = '🩸 Kontrollverlust! Gegner trifft für ' + eHit + '!';
@@ -2793,10 +3250,43 @@
           updateBgAudio('bg'); showToast('🏃 Rückzug ins Cafe:Re.'); renderAll(); return;
         }
 
+        if (skill === 'devour') {
+          const cur = combat.targets[combat.activeTarget];
+          if (!cur || cur.hp > Math.ceil(cur.maxHp * 0.25)) return;
+          cur.hp = 0; combat.eHp = 0;
+          if (cur.isScout) combat.scoutKilledFirst = true;
+          const isGhoul = !cur.isCcg && !cur.isHuman;
+          state.rc += isGhoul ? 140 : 85;
+          state.hunger = Math.max(0, state.hunger - 35);
+          state.balance = Math.min(100, state.balance + (isGhoul ? 10 : 6));
+          state.devourPowerBonus = (state.devourPowerBonus || 0) + (isGhoul ? 4 : 2);
+          state.sanity = Math.max(0, state.sanity - (isGhoul ? 12 : 8));
+          let permMsg = '';
+          if (isGhoul) {
+            state.ghoulsEaten = (state.ghoulsEaten || 0) + 1;
+            if (state.ghoulsEaten >= 3 && state.ghoulsEaten % 2 === 1) {
+              state.sanityCap = Math.max(40, (state.sanityCap || 100) - 8);
+              state.sanity = Math.min(state.sanity, state.sanityCap);
+              permMsg = ' ⚠️ RC-Überladung! Max. Verstand dauerhaft auf ' + state.sanityCap + '% gesunken!';
+              addLog('🧠 RC-Überladung durch Kannibalismus: Max. Verstand dauerhaft auf ' + state.sanityCap + '% gesunken.');
+              showToast('⚠️ Max. Verstand dauerhaft -8%!');
+            }
+          }
+          playSfx('heavy'); triggerHitFX(true);
+          spawnCombatFx('GEGESSEN!', '#e11d48', true);
+          const eatMsg = '🩸 ' + cur.name + ' gegessen! (+' + (isGhoul ? 140 : 85) + ' RC, dauerhaft +' + (isGhoul ? 4 : 2) + ' Kraft, Hunger runter, Verstand sinkt)' + permMsg;
+          if (combat.targets.every(t => t.hp <= 0)) { handleCombatVictory(eatMsg); return; }
+          syncCombatActiveTarget();
+          document.getElementById('combat-log').textContent = eatMsg + ' | Jetzt gegen ' + combat.enemyName + '!';
+          updateCombatUI(); return;
+        }
+
         if (state.skillUsage[skill] !== undefined) state.skillUsage[skill] += 1;
         if (combat.cdWhirl > 0) combat.cdWhirl -= 1;
+        if (combat.cdShield > 0) combat.cdShield -= 1;
         if (combat.cdRegen > 0) combat.cdRegen -= 1;
         if (combat.cdKakuja > 0) combat.cdKakuja -= 1;
+        if (combat.fearTurns > 0) combat.fearTurns -= 1;
 
         const power = getPlayerPower(combat.mode === 'restaurant_solo');
         const weatherMod = WEATHER_TYPES[state.weather]?.dmgMod || 1.0;
@@ -2819,18 +3309,47 @@
         let dmg = 0; let msg = '';
         if (skill === 'slash') { dmg = Math.round(power * 0.78 * weatherMod * alleyMod * rageMod * ovMod * brewMod * toukaMod * stanceDmg); combat.combo = Math.min(100, combat.combo + comboGain); playSfx('slash'); triggerHitFX(combat.rage || combat.overloadTurns > 0); msg = '🗡️ Kagune-Schnitt trifft für ' + dmg + ' DMG!' + getMadnessComment(); }
         else if (skill === 'whirl') { dmg = Math.round(power * 1.05 * weatherMod * alleyMod * rageMod * ovMod * brewMod * toukaMod * stanceDmg); combat.bleedTurns = 3; combat.cdWhirl = 2; combat.combo = Math.min(100, combat.combo + 20); playSfx('heavy'); triggerHitFX(true); msg = '🌀 Rinkaku-Wirbel: ' + dmg + ' DMG & Blutung!' + getMadnessComment(); }
+        else if (skill === 'shield') { combat.shieldActive = true; combat.cdShield = 4; playSfx('heal'); spawnCombatFx('SCHILD', '#38bdf8', false); msg = '🛡️ Kagune-Schild errichtet! Der nächste Treffer wird komplett abgefangen.'; }
+        else if (skill === 'rcburst') {
+          const aoeDmg = Math.round(power * 1.25 * weatherMod * ovMod);
+          state.sanity = Math.max(0, state.sanity - 10);
+          combat.targets.forEach(t => { if (t.hp > 0) t.hp = Math.max(0, t.hp - aoeDmg); });
+          playSfx('heavy'); triggerHitFX(true);
+          spawnCombatFx('-' + aoeDmg + ' AoE', '#e879f9', true);
+          msg = '💥 RC-ENTLADUNG! Alle Ziele erleiden ' + aoeDmg + ' DMG (-10% Verstand)!';
+          if (Math.random() < 0.35 && combat.districtId) {
+            state.lockdowns[combat.districtId] = 1;
+            addLog('🚨 Die RC-Entladung hat eine kurzzeitige Razzia-Welle im ' + combat.districtId + '. Bezirk ausgelöst (doppelte Beute!).');
+          }
+        }
         else if (skill === 'regen') { const heal = Math.round(combat.pMaxHp * 0.30); combat.pHp = Math.min(combat.pMaxHp, combat.pHp + heal); combat.cdRegen = 3; playSfx('heal'); spawnCombatFx('+' + heal + ' HP', '#34d399', false); msg = '💚 Notfall-Regen heilt +' + heal + ' HP!'; }
         else if (skill === 'kakuja') { const centipedeMod = state.skills.includes('centipede') ? 1.35 : 1.0; dmg = Math.round(power * 1.45 * centipedeMod * weatherMod * alleyMod * rageMod * ovMod * brewMod * toukaMod * stanceDmg); combat.cdKakuja = 3; state.sanity = Math.max(0, state.sanity - 8); if (state.sanity <= 35 && Math.random() < 0.25) inflictInjury('Kakuja-Überlastung'); playSfx('heavy'); triggerHitFX(true); msg = '👁️ KAKUJA-RASEREI: ' + dmg + ' DMG!' + getMadnessComment(); }
         else if (skill === 'combo') { dmg = Math.round(power * 1.65 * weatherMod * alleyMod * ovMod * toukaMod * stanceDmg); combat.combo = 0; playSfx('heavy'); triggerHitFX(true); msg = '⚡ TRUPP-KOMBO: ' + dmg + ' DMG!'; }
 
         if (combat.overloadTurns > 0) combat.overloadTurns -= 1;
 
-        if (dmg > 0) { combat.eHp = Math.max(0, combat.eHp - dmg); spawnCombatFx('-' + dmg, combat.rage ? '#fda4af' : '#dc2626', true); }
-        if (combat.eHp > 0 && combat.bleedTurns > 0) { const bDmg = Math.round(power * 0.25); combat.eHp = Math.max(0, combat.eHp - bDmg); combat.bleedTurns -= 1; spawnCombatFx('-' + bDmg + ' 🩸', '#991b1b', true); msg += ' (Blutung -' + bDmg + ')'; }
+        const cur = combat.targets[combat.activeTarget];
+        if (dmg > 0) { cur.hp = Math.max(0, cur.hp - dmg); combat.eHp = cur.hp; spawnCombatFx('-' + dmg, combat.rage ? '#fda4af' : '#dc2626', true); }
+        if (cur.hp > 0 && combat.bleedTurns > 0) { const bDmg = Math.round(power * 0.25); cur.hp = Math.max(0, cur.hp - bDmg); combat.eHp = cur.hp; combat.bleedTurns -= 1; spawnCombatFx('-' + bDmg + ' 🩸', '#991b1b', true); msg += ' (Blutung -' + bDmg + ')'; }
 
-        if (combat.eHp <= 0) { handleCombatVictory(msg); return; }
+        if (cur.hp <= 0) {
+          if (cur.isScout) combat.scoutKilledFirst = true;
+          if (combat.targets.every(t => t.hp <= 0)) { handleCombatVictory(msg); return; }
+          syncCombatActiveTarget();
+          msg += ' | ' + (cur.isScout ? 'Späher ausgeschaltet (weniger Heat)!' : 'Ziel besiegt!') + ' Jetzt gegen ' + combat.enemyName + '!';
+        }
 
-        if (!combat.fleeOffered && combat.mode === 'raid' && combat.eHp <= combat.eMaxHp * 0.2 && Math.random() < 0.5) {
+        // v0.3.9: Panik-Flucht im Zwei-Ziele-Kampf
+        if (combat.targets.length > 1) {
+          const alive = combat.targets.filter(t => t.hp > 0);
+          if (alive.length === 1 && alive[0].hp <= Math.ceil(alive[0].maxHp * 0.30) && Math.random() < 0.35) {
+            alive[0].hp = 0;
+            handleCombatVictory(msg + ' | 💨 ' + alive[0].name + ' ergreift panisch die Flucht!');
+            return;
+          }
+        }
+
+        if (!combat.fleeOffered && combat.mode === 'raid' && combat.targets.every(t => t.hp > 0 ? t === combat.targets[combat.activeTarget] : true) && combat.eHp <= combat.eMaxHp * 0.2 && Math.random() < 0.5) {
           combat.fleeOffered = true;
           document.getElementById('combat-flee-choice').classList.remove('hidden');
           document.getElementById('combat-log').textContent = msg + ' Der Gegner versucht zu fliehen!';
@@ -2849,24 +3368,39 @@
             '„Falsche Bewegung.“'
           ];
           const reiLine = counterLines[Math.floor(Math.random() * counterLines.length)];
-          combat.eHp = Math.max(0, combat.eHp - counterDmg);
+          const tCur = combat.targets[combat.activeTarget];
+          tCur.hp = Math.max(0, tCur.hp - counterDmg);
+          combat.eHp = tCur.hp;
           spawnCombatFx('AUSGEWICHEN', '#38bdf8', false);
           spawnCombatFx('KONTER -' + counterDmg, '#dc2626', true);
           playSfx('slash');
           triggerHitFX(true);
-          if (combat.eHp <= 0) {
-            handleCombatVictory(msg + ' | 💨 Ausgewichen! ' + reiLine + ' (Konter -' + counterDmg + ' DMG)');
-            return;
+          if (tCur.hp <= 0) {
+            if (tCur.isScout) combat.scoutKilledFirst = true;
+            if (combat.targets.every(t => t.hp <= 0)) {
+              handleCombatVictory(msg + ' | 💨 Ausgewichen! ' + reiLine + ' (Konter -' + counterDmg + ' DMG)');
+              return;
+            }
+            syncCombatActiveTarget();
           }
           document.getElementById('combat-log').textContent = msg + ' | 💨 Ausgewichen! ' + reiLine + ' – Überraschungs-Konter für ' + counterDmg + ' DMG!';
           updateCombatUI(); return;
         }
 
         const owlDef = (state.skills.includes('owl') ? 0.85 : 1.0) * (state.kakujaForm === 'sentinel' ? 0.85 : 1.0);
-        const eHit = Math.max(3, Math.round(combat.eDmg * owlDef * stanceDef * (0.9 + Math.random() * 0.2)));
+        const fearMod = combat.fearTurns > 0 ? 0.85 : 1.0;
+        if (combat.shieldActive) {
+          combat.shieldActive = false;
+          combat.combo = Math.min(100, combat.combo + 15);
+          spawnCombatFx('GEBLOCKT (+15%)', '#38bdf8', false);
+          document.getElementById('combat-log').textContent = msg + ' | 🛡️ Dein Kagune-Schild fängt den Angriff komplett ab (+15% Kombo)!';
+          updateCombatUI(); return;
+        }
+        const totalEDmg = combat.targets.filter(t => t.hp > 0).reduce((sum, t, idx) => sum + (idx === 0 ? t.dmg : Math.round(t.dmg * 0.6)), 0);
+        const eHit = Math.max(3, Math.round(totalEDmg * owlDef * fearMod * stanceDef * (0.9 + Math.random() * 0.2)));
         combat.pHp = Math.max(0, combat.pHp - eHit); spawnCombatFx('-' + eHit, '#f87171', false);
         if (eHit >= 25) triggerHitFX(true);
-        document.getElementById('combat-log').textContent = msg + ' | ' + combat.enemyName + ' trifft für ' + eHit + ' DMG!';
+        document.getElementById('combat-log').textContent = msg + ' | Gegner trifft für ' + eHit + ' DMG!';
         if (combat.pHp <= 0) handleCombatDefeat(); else updateCombatUI();
       }
 
@@ -2893,7 +3427,7 @@
             state.hunger = Math.max(0, state.hunger - 30);
             state.balance = Math.min(100, state.balance + (combat.enemyIsHuman ? 8 : 4));
             if (Math.random() < 0.25) { state.kakuhouExtracts = (state.kakuhouExtracts || 0) + 1; showToast('🩸 Seltener Kakuhou-Extrakt gefunden!'); }
-            if (!combat.rage && Math.random() * 100 < getRageChance() * 0.45) { combat.rage = true; triggerHitFX(true); showToast('🩸 Der Blutgeruch löst BLUTRAUSCH aus!'); }
+            if (!combat.rage && Math.random() * 100 < getRageChance() * 0.45) { combat.rage = true; combat.filmTearAlpha = 1; triggerHitFX(true); showToast('🩸 Der Blutgeruch löst BLUTRAUSCH aus!'); }
           }
           document.getElementById('combat-actions').classList.add('hidden');
           document.getElementById('combat-next-wave').classList.remove('hidden');
@@ -2931,10 +3465,13 @@
         const fatigueLoot = fatigue > 0 ? 0.75 : 1.0;
         const stealthHeat = combat.ambushType === 'stealth' ? 0.8 : 1.0;
         const provokeRc = combat.ambushType === 'provoke' ? 1.4 : 1.0;
+        const scoutHeatMod = combat.scoutKilledFirst ? 0.55 : 1.0;
+        const pinBonusRc = (state.radioPin && state.radioPin.districtId === combat.districtId && state.radioPin.type === 'rc') ? 1.35 : 1.0;
+        const pinBonusHeat = (state.radioPin && state.radioPin.districtId === combat.districtId && state.radioPin.type === 'stealth') ? 0.75 : 1.0;
 
         const yenGain = Math.round(130 * nightBonus * tsukiyamaBonus * owlMastery * rumorYen * fatigueLoot * (inLockdown ? 2.0 : 1.0));
-        const rcGain = Math.round(75 * nightBonus * nishikiBonus * provokeRc * fatigueLoot * (inLockdown ? 2.0 : 1.0));
-        const heatAdd = Math.round(12 * (state.maskOn ? maskHeatMod : 1.3) * (WEATHER_TYPES[state.weather]?.heatMod || 1) * hinamiMod * ccgPerkMod * rumorHeat * stealthHeat * getAttireObj().heatMult * (fatigue > 0 ? 1.3 : 1.0) * (inLockdown ? 1.5 : 1.0));
+        const rcGain = Math.round(75 * nightBonus * nishikiBonus * provokeRc * fatigueLoot * pinBonusRc * (inLockdown ? 2.0 : 1.0));
+        const heatAdd = Math.round(12 * (state.maskOn ? maskHeatMod : 1.3) * (WEATHER_TYPES[state.weather]?.heatMod || 1) * hinamiMod * ccgPerkMod * rumorHeat * stealthHeat * scoutHeatMod * pinBonusHeat * getAttireObj().heatMult * (fatigue > 0 ? 1.3 : 1.0) * (inLockdown ? 1.5 : 1.0));
 
         state.yen += yenGain; state.rc += rcGain; state.heat = Math.min(100, state.heat + heatAdd);
         state.hunger = Math.max(0, state.hunger - 14); state.nemesis.track = Math.min(100, state.nemesis.track + 14);
@@ -2957,6 +3494,23 @@
           state.yen += 500; state.rc += 280;
           extraMsg = ' 🦉 Operation Eule abgewehrt (+¥500, +280 RC)!';
           addLog('🦉 CCG-Sondereinsatz „Operation Eule“ erfolgreich zurückgeschlagen!');
+        } else if (combat.mode === 'white_dove') {
+          const wdLv = state.whiteDoveLevel || 1;
+          state.whiteDoveEvent = null;
+          state.whiteDoveLevel = wdLv + 1;
+          const wdYen = 380 + wdLv * 65;
+          const wdRc = 190 + wdLv * 45;
+          state.yen += wdYen; state.rc += wdRc;
+          const q1 = QUINQUES[Math.floor(Math.random() * QUINQUES.length)];
+          state.quinques.push({ id: 'q_wd_' + Date.now(), name: q1 + (wdLv > 1 ? (' +' + (wdLv - 1)) : ''), value: 380 + wdLv * 45, note: 'Die Weiße Taube (Stufe ' + wdLv + ') besiegt' });
+          if (Math.random() < 0.65) {
+            const q2 = QUINQUES[Math.floor(Math.random() * QUINQUES.length)];
+            state.quinques.push({ id: 'q_wd2_' + Date.now(), name: q2, value: 380 + wdLv * 45, note: 'Doppel-Beute (Weiße Taube Lv ' + wdLv + ')' });
+            extraMsg = ' 🕊️ „Die Weiße Taube“ (Stufe ' + wdLv + ') geschlagen! Doppelte Quinque-Beute (+¥' + wdYen + ', +' + wdRc + ' RC)!';
+          } else {
+            extraMsg = ' 🕊️ „Die Weiße Taube“ (Stufe ' + wdLv + ') geschlagen (+¥' + wdYen + ', +' + wdRc + ' RC & ' + q1 + ')!';
+          }
+          addLog('🕊️ CCG-Elite „Die Weiße Taube“ (Stufe ' + wdLv + ') besiegt. Sie wird stärker zurückkehren.');
         } else if (combat.mode === 'weekly_boss') {
           if (state.weeklyBoss) state.weeklyBoss.defeated = true;
           state.stats.weeklyBossWins = (state.stats.weeklyBossWins || 0) + 1;
@@ -2977,6 +3531,12 @@
           state.yen += 320; state.rc += 180;
           extraMsg = ' 🎯 Kopfgeld kassiert (+¥320, +180 RC)!';
           addLog('🎯 Schwarze-Liste-Boss erledigt!');
+        } else if (combat.mode === 'anteiku_defense') {
+          state.yen += 90; state.rc += 65; state.factions.anteiku += 12;
+          state.stats.anteikuDefenses = (state.stats.anteikuDefenses || 0) + 1;
+          extraMsg = ' 🏮 Anteiku geschützt (+12 Anteiku-Ruf, +¥90, +65 RC)!';
+          recordQuietVoice('Anteiku-Verteidigung', '„Die Tür bleibt zu. Niemand rührt diesen Ort an.“');
+          addLog('🏮 Café Anteiku erfolgreich gegen angreifende Ghoule verteidigt (+12 Ruf).');
         } else if (combat.mode === 'restaurant_solo') {
           state.yen += 420; state.rc += 160; state.factions.clowns += 8;
           state.stats.restaurantWins = (state.stats.restaurantWins || 0) + 1;
@@ -2985,6 +3545,7 @@
         } else if (combat.mode === 'boss') {
           const d = state.districts[combat.districtId];
           if (d) { d.bossDefeated = true; d.progress = 100; }
+          if (state.reaperUnlocked) state.reaperLastConquest = combat.districtId;
           state.stats.bossesDefeated += 1; state.yen += 240; state.rc += 140;
           if (combat.enemyIsCcg) {
             const qName = QUINQUES[Math.floor(Math.random() * QUINQUES.length)];
@@ -3066,16 +3627,45 @@
         mBody.appendChild(clone);
       }
 
+      function getRadioVoiceHeadline() {
+        if (state.reaperUnlocked && state.reaperLastConquest) {
+          return '🎙️ RADIO // „Wieder ein Viertel (' + state.reaperLastConquest + '. Bez.) stillgelegt – keine Spuren außer Kaffee-Geruch.“';
+        }
+        if (state.reaperUnlocked) return '🎙️ RADIO // „Der lange schwarze Mantel wurde wieder gesichtet – niemand wagt noch den Namen der Todesbotin.“';
+        if ((state.ghoulsEaten || 0) >= 3) return '🎙️ RADIO // „Ein unheimlicher Kannibale treibt in den Gassen Tokios sein Unwesen...“';
+        if ((state.stats.anteikuDefenses || 0) >= 1) return '🎙️ RADIO // „Augenzeugen sprechen von einer stillen Beschützerin im 20. Bezirk.“';
+        if (state.heat >= 70) return '🎙️ RADIO // „CCG erhöht Alarmstufe – verstärkte Kontrollen um das Cafe:Re.“';
+        return '🎙️ RADIO // „Bisher nur Gerüchte aus den Seitenstraßen des 20. Bezirks.“';
+      }
+
       function renderTicker() {
+        const ch = state.radioChannel || 'news';
+        ['news', 'ccg', 'underground'].forEach(c => {
+          const btn = document.getElementById('radio-btn-' + c);
+          if (!btn) return;
+          btn.className = 'px-1.5 py-0.5 rounded border ' + (ch === c ? 'bg-red-950/80 border-red-700 text-red-200 font-bold' : 'bg-zinc-900 border-zinc-700 text-zinc-400');
+        });
         const alias = getDisplayAlias();
-        const items = [
-          'TOKIO LIVE // Wetter: ' + (WEATHER_TYPES[state.weather]?.label || 'Klar'),
-          'RADIO // ' + (state.rumor ? (state.rumor.name + ' (' + state.rumor.desc + ')') : 'Ruhig'),
-          'CCG-FAHNDUNG // Gesucht: „' + alias + '“ (Heat: ' + state.heat + '%)',
-          state.operationOwl ? '🦉 ALARM // Operation Eule läuft!' : (state.cafeSpy ? '⚠️ WARNUNG // Spitzel im Cafe:Re!' : '20. BEZIRK // Cafe:Re meldet ruhigen Betrieb')
-        ];
-        if (state.bounty && !state.bounty.done) {
-          items.push('SCHWARZE LISTE // ' + state.bounty.name + ' (' + state.bounty.districtId + '. Bez.): ' + (state.bounty.rumor || BOUNTY_RUMORS[0]));
+        let items = [];
+        if (ch === 'ccg') {
+          items = [
+            'CCG-FUNK // Ziel: „' + alias + '“ • Heat: ' + state.heat + '%',
+            state.whiteDoveEvent ? ('🕊️ EINHEIT „WEIßE TAUBE“ IM ' + state.whiteDoveEvent.districtId + '. BEZIRK') : 'CCG-FUNK // Alle Patrouillen auf Standby',
+            'CCG-FUNK // Nächstes Wetter: ' + (WEATHER_TYPES[state.nextWeather]?.label || 'Klar')
+          ];
+        } else if (ch === 'underground') {
+          items = [
+            getRadioVoiceHeadline(),
+            'UNTERGRUND // ' + (state.bounty && !state.bounty.done ? ('Kopfgeld ' + state.bounty.name + ' (' + state.bounty.districtId + '. Bez.)') : 'Keine offenen Kopfgelder'),
+            'UNTERGRUND // RC-Überladung: ' + ((state.sanityCap || 100) < 100 ? 'WARNUNG AKTIV' : 'Stabil')
+          ];
+        } else {
+          items = [
+            'TOKIO LIVE // Wetter: ' + (WEATHER_TYPES[state.weather]?.label || 'Klar'),
+            getRadioVoiceHeadline(),
+            'RADIO // ' + (state.rumor ? (state.rumor.name + ' (' + state.rumor.desc + ')') : 'Ruhig'),
+            '20. BEZIRK // Cafe:Re meldet ruhigen Betrieb'
+          ];
         }
         const html = items.map(t => '<span class="px-6">' + t + '</span>').join('');
         document.getElementById('news-ticker').innerHTML = html + html;
@@ -3090,10 +3680,43 @@
 
         const pBox = document.getElementById('rei-portrait-box');
         document.getElementById('header-portrait-btn').classList.toggle('portrait-masked', state.maskOn && state.activeMask !== 'none');
-        if (state.customPortrait.enabled && state.customPortrait.dataUrl) {
+        const isGhoulEye = state.balance >= 55 || state.hunger >= 60 || state.maskOn || (typeof combat !== 'undefined' && combat && combat.rage);
+        if (state.customPortrait.enabled && state.customPortrait.presetIndex) {
+          const idx = state.customPortrait.presetIndex;
+          const imgSrc = isGhoulEye
+            ? ('assets/images/rei/reighoul_' + idx + '.png')
+            : ('assets/images/rei/rei_' + idx + '.png');
+          const aura = state.customPortrait.reactiveOverlay && (state.kakuja > 0 || state.maskOn) ? 'ring-2 ring-inset ring-red-500/80' : '';
+          pBox.innerHTML = '<img src="' + imgSrc + '" alt="Rei" class="w-full h-full object-cover ' + aura + '" onerror="this.onerror=null;this.src=\'assets/images/rei/rei_' + idx + '.png\'"/>';
+        } else if (state.customPortrait.enabled && state.customPortrait.dataUrl) {
           const aura = state.customPortrait.reactiveOverlay && (state.kakuja > 0 || state.maskOn) ? 'ring-2 ring-inset ring-red-500/80' : '';
           pBox.innerHTML = '<img src="' + state.customPortrait.dataUrl + '" alt="Rei" class="w-full h-full object-cover ' + aura + '"/>';
         } else pBox.innerHTML = getReiSvg();
+
+        const maskIconBox = document.getElementById('header-mask-icon');
+        if (maskIconBox) {
+          if (state.maskOn && state.activeMask !== 'none') {
+            maskIconBox.innerHTML = getMaskIconSvg(state.activeMask);
+            maskIconBox.title = 'Maske: ' + getActiveMaskObj().name;
+            maskIconBox.classList.remove('hidden');
+            maskIconBox.classList.add('flex');
+          } else {
+            maskIconBox.innerHTML = '';
+            maskIconBox.classList.add('hidden');
+            maskIconBox.classList.remove('flex');
+          }
+        }
+        const reaperBadge = document.getElementById('header-reaper-badge');
+        if (reaperBadge) {
+          reaperBadge.classList.toggle('hidden', !state.reaperUnlocked);
+          reaperBadge.classList.toggle('flex', !!state.reaperUnlocked);
+        }
+
+        const maskWarn = state.heat >= 70 && (!state.maskOn || state.activeMask === 'none');
+        const qMaskMob = document.getElementById('btn-quick-mask-mobile');
+        const qMaskDesk = document.getElementById('btn-quick-mask-desktop');
+        if (qMaskMob) qMaskMob.classList.toggle('mask-warn-pulse', maskWarn);
+        if (qMaskDesk) qMaskDesk.classList.toggle('mask-warn-pulse', maskWarn);
 
         const mObj = getActiveMaskObj();
         const mLv = state.activeMask !== 'none' ? getMaskLevel(state.activeMask) : 0;
@@ -3105,6 +3728,8 @@
           ? 'px-2 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/70 border border-amber-700/70 text-amber-200 transition-all'
           : 'px-2 py-0.5 rounded bg-red-950/80 hover:bg-red-900 border border-red-700 text-red-200 transition-all';
         document.getElementById('header-weather-badge').textContent = WEATHER_TYPES[state.weather]?.label || '☁️ Klar';
+        const sBadge = document.getElementById('header-season-badge');
+        if (sBadge) sBadge.textContent = getCurrentSeason().label;
 
         document.getElementById('res-yen').textContent = state.yen;
         document.getElementById('res-rc').textContent = state.rc;
@@ -3115,10 +3740,39 @@
         document.getElementById('status-rank-title').textContent = getRankTitle();
         document.getElementById('btn-quick-mask-desktop').textContent = state.maskOn ? '🎭 Abnehmen' : '🎭 Aufsetzen';
         document.getElementById('status-quote').textContent = getReiInnerVoice();
-        document.getElementById('status-attire-note').textContent = getAttireObj().text;
+        document.getElementById('status-attire-note').textContent = state.reaperUnlocked
+          ? '🖤 Langer schwarzer Mantel (Todesbotin • +18% DMG)'
+          : getAttireObj().text;
 
-        document.getElementById('val-sanity').textContent = state.sanity + '%';
+        const reaperBox = document.getElementById('status-reaper-box');
+        if (reaperBox) {
+          const isSSS = getPlayerPower() >= 180 || state.kakuja >= 4;
+          const canUnlockReaper = !state.reaperUnlocked && (getPlayerPower() >= 220 || state.kakuja >= 5);
+          if (isSSS && !state.reaperUnlocked) {
+            reaperBox.classList.remove('hidden');
+            const btn = document.getElementById('btn-unlock-reaper');
+            const txt = document.getElementById('status-reaper-text');
+            if (btn) btn.disabled = !canUnlockReaper;
+            if (txt) txt.textContent = canUnlockReaper
+              ? '🖤 Rang SSS übertroffen! Der lange schwarze Mantel ist bereit.'
+              : '🖤 Rang „Todesbotin“ freischaltbar ab Kraft 220 oder Kakuja 5.';
+          } else {
+            reaperBox.classList.add('hidden');
+          }
+        }
+
+        const sanCap = state.sanityCap || 100;
+        document.getElementById('val-sanity').textContent = state.sanity + '%' + (sanCap < 100 ? (' / ' + sanCap + '%') : '');
         document.getElementById('bar-sanity').style.width = state.sanity + '%';
+        const capBox = document.getElementById('status-sanity-cap-box');
+        if (capBox) {
+          if (sanCap < 100) {
+            document.getElementById('status-sanity-cap-text').textContent = '🧠 RC-Überladung (' + (state.ghoulsEaten || 0) + ' gegessen): Max. Verstand auf ' + sanCap + '% begrenzt.';
+            capBox.classList.remove('hidden');
+          } else {
+            capBox.classList.add('hidden');
+          }
+        }
         document.getElementById('val-hunger').textContent = state.hunger + '%';
         document.getElementById('bar-hunger').style.width = state.hunger + '%';
         document.getElementById('val-balance').textContent = state.balance + '% Ghoul';
@@ -3161,7 +3815,7 @@
         syncMobileStatus();
 
         document.getElementById('log-list').innerHTML = state.logs.map((l, idx) => '<div class="log-entry border-l-2 border-zinc-800 pl-2 py-0.5">' + l + '</div>').join('');
-        document.getElementById('nav-map-badge').classList.toggle('hidden', !state.counterAttack && !state.rivalGhoul && !state.huntTrace && !state.operationOwl && !(state.weeklyBoss && !state.weeklyBoss.defeated));
+        document.getElementById('nav-map-badge').classList.toggle('hidden', !state.counterAttack && !state.rivalGhoul && !state.huntTrace && !state.operationOwl && !(state.weeklyBoss && !state.weeklyBoss.defeated) && !state.whiteDoveEvent);
         document.getElementById('nav-cafe-badge').classList.toggle('hidden', !state.cafeSpy);
       }
 
@@ -3171,6 +3825,9 @@
           spyBanner.classList.remove('hidden');
           spyBanner.innerHTML = '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><div class="text-xs font-mono-tech text-amber-300 font-bold">🕵️ CCG-SPITZEL IM CAFE:RE (NOCH ' + state.cafeSpy.phasesLeft + ' PH.)</div><div class="text-xs text-zinc-300">Ein getarnter Ermittler beobachtet deine Gäste. Lenke ihn ab!</div></div><button type="button" data-action="distract-spy" class="px-3.5 py-2 rounded-xl btn-crimson text-white text-xs font-bold shrink-0">☕ Mit Smalltalk ablenken (-1 Bohne)</button></div>';
         } else spyBanner.classList.add('hidden');
+
+        const mirrorBtn = document.getElementById('btn-mirror-talk');
+        if (mirrorBtn) mirrorBtn.classList.toggle('hidden', state.sanity >= 35);
 
         const rumorEl = document.getElementById('cafe-rumor-banner');
         if (rumorEl && state.rumor) {
@@ -3276,6 +3933,16 @@
             wbBanner.classList.add('hidden');
           }
         }
+        const wdBanner = document.getElementById('map-white-dove-banner');
+        if (wdBanner) {
+          if (state.whiteDoveEvent) {
+            const wdLv = state.whiteDoveEvent.level || state.whiteDoveLevel || 1;
+            wdBanner.classList.remove('hidden');
+            wdBanner.innerHTML = '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="text-xs font-mono-tech text-zinc-200 font-bold">🕊️ SPEZIAL-EVENT // „DIE WEIßE TAUBE“ STUFE ' + wdLv + ' (' + state.whiteDoveEvent.districtId + '. BEZIRK • ' + state.whiteDoveEvent.phasesLeft + ' PH.)</div><div class="text-sm font-bold text-white">Elite-CCG jagt den schwarzen Mantel!</div><div class="text-[11px] text-zinc-400">Belohnung skaliert mit Stufe • Doppelte Quinque-Chance</div></div><button type="button" data-action="fight-white-dove" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-black text-xs font-bold shrink-0">⚔️ Stellen</button></div>';
+          } else {
+            wdBanner.classList.add('hidden');
+          }
+        }
         const owlBanner = document.getElementById('map-owl-banner');
         if (state.operationOwl) {
           owlBanner.classList.remove('hidden');
@@ -3320,20 +3987,25 @@
           const ds = state.districts[d.id];
           const isSel = state.selectedDistrict === d.id;
           const isAtk = state.counterAttack && state.counterAttack.districtId === d.id;
+          const isLock = !!state.lockdowns[d.id];
+          const hasPin = state.radioPin && state.radioPin.districtId === d.id;
           const bossReady = !ds.bossDefeated && ds.progress >= 100;
-          const fill = isAtk ? '#dc2626' : (ds.bossDefeated ? '#10b981' : (bossReady ? '#f59e0b' : '#27272a'));
-          const cls = isAtk ? 'ward-attacked' : (bossReady ? 'ward-boss-ready' : '');
+          const fill = (isAtk || isLock) ? '#dc2626' : (ds.bossDefeated ? '#10b981' : (bossReady ? '#f59e0b' : '#27272a'));
+          const cls = (isAtk || isLock) ? 'ward-attacked' : (bossReady ? 'ward-boss-ready' : '');
+          const pinSvg = hasPin ? '<circle cx="' + (d.x + 17) + '" cy="' + (d.y - 16) + '" r="6" fill="#38bdf8" stroke="#0a0a0c" stroke-width="1.5"/>' : '';
           return '<g data-action="select-district" data-id="' + d.id + '" class="cursor-pointer ' + cls + '">' +
             '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + (isSel ? 22 : 18) + '" fill="' + fill + '" stroke="' + (isSel ? '#f4f4f5' : '#52525b') + '" stroke-width="' + (isSel ? 3 : 1.5) + '"/>' +
             '<text x="' + d.x + '" y="' + (d.y + 4) + '" text-anchor="middle" fill="#ffffff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="bold">' + d.id + '.</text>' +
-            '<text x="' + d.x + '" y="' + (d.y + 32) + '" text-anchor="middle" fill="#a1a1aa" font-size="9" font-family="Inter, sans-serif">' + d.name + '</text></g>';
+            '<text x="' + d.x + '" y="' + (d.y + 32) + '" text-anchor="middle" fill="#a1a1aa" font-size="9" font-family="Inter, sans-serif">' + d.name + '</text>' + pinSvg + '</g>';
         }).join('');
         svg.innerHTML = '<rect width="640" height="280" fill="#0a0a0c"/>' + lineSvg + nodesSvg;
 
         const intelBar = document.getElementById('map-intel-bar');
-        if (state.informantPhases > 0) {
+        if (state.informantPhases > 0 || state.radioPin) {
           intelBar.classList.remove('hidden');
-          intelBar.innerHTML = '<span>🕵️ INFORMANT (' + state.informantPhases + ' Ph.): Nächstes Wetter: <strong class="text-white">' + (WEATHER_TYPES[state.nextWeather]?.label || 'Klar') + '</strong></span><span>Nemesis-Spur: <strong class="text-red-400">' + state.nemesis.track + '%</strong></span>';
+          intelBar.innerHTML =
+            (state.informantPhases > 0 ? ('<span>🕵️ INFORMANT (' + state.informantPhases + ' Ph.): Nächstes Wetter: <strong class="text-white">' + (WEATHER_TYPES[state.nextWeather]?.label || 'Klar') + '</strong></span>') : '') +
+            (state.radioPin ? ('<span>📻 RADIO-PIN: <strong class="text-sky-300">' + state.radioPin.districtId + '. Bezirk (' + state.radioPin.label + ')</strong></span>') : '');
         } else intelBar.classList.add('hidden');
 
         const selD = DISTRICTS.find(d => d.id === state.selectedDistrict) || DISTRICTS[0];
@@ -3344,6 +4016,7 @@
         let qBtns = '<button type="button" data-action="raid-district" data-id="' + selD.id + '" class="px-3.5 py-2 rounded-xl btn-crimson text-white text-xs font-bold">⚔️ Raid</button>';
         if (!selS.bossDefeated && selS.progress >= 100) qBtns += '<button type="button" data-action="boss-district" data-id="' + selD.id + '" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">👑 Boss</button>';
         if (selS.bossDefeated && !selS.safehouse) qBtns += '<button type="button" data-action="buy-safehouse" data-id="' + selD.id + '" class="px-3 py-2 rounded-xl bg-emerald-950 border border-emerald-600 text-emerald-200 text-xs font-bold">🏠 Safe-House (¥260)</button>';
+        qBtns += '<button type="button" data-action="open-anteiku" class="px-3.5 py-2 rounded-xl bg-emerald-950/70 border border-emerald-700 text-emerald-200 text-xs font-bold">🏮 Anteiku</button>';
         if (selD.id === 14) qBtns += '<button type="button" data-action="open-restaurant" class="px-3.5 py-2 rounded-xl bg-zinc-900 border border-red-700 text-red-200 text-xs font-bold">🍷 Restaurant</button>';
         if (selD.cochlea) qBtns += '<button type="button" data-action="start-cochlea" class="px-3.5 py-2 rounded-xl bg-red-950 border border-red-500 text-red-200 text-xs font-bold">🔥 Cochlea (3W)</button>';
         if (selD.endless) qBtns += '<button type="button" data-action="start-endless" class="px-3.5 py-2 rounded-xl bg-zinc-900 border border-red-600 text-red-300 text-xs font-bold">🕳️ Tiefen (E' + state.endlessRecord + ')</button>';
@@ -3448,15 +4121,66 @@
           return '<div class="p-3 rounded-xl border ' + (ok ? 'bg-amber-950/30 border-amber-600' : 'bg-zinc-950 border-zinc-800 opacity-65') + '"><div class="text-xs font-bold ' + (ok ? 'text-amber-300' : 'text-zinc-300') + '">' + (ok ? '🏅 ' : '🔒 ') + m.name + '</div><div class="text-[10px] text-zinc-400 mt-0.5">' + m.desc + '</div><div class="text-[10px] text-emerald-400 mt-1 font-mono-tech">' + m.perk + '</div></div>';
         }).join('');
 
-        document.getElementById('rei-lore-list').innerHTML = REI_LORE_FRAGMENTS.map(f =>
-          '<details class="p-3 rounded-xl bg-zinc-950 border border-zinc-800"><summary class="text-xs font-bold text-white cursor-pointer">' + f.title + '</summary><p class="text-xs text-zinc-400 mt-2 leading-relaxed">' + f.text + '</p></details>'
-        ).join('');
+        document.getElementById('rei-lore-list').innerHTML = REI_LORE_FRAGMENTS.map(f => {
+          const ok = !f.check || f.check(state);
+          if (!ok) {
+            return '<div class="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 opacity-60 text-xs text-zinc-500">🔒 ' + f.title + ' <span class="text-[10px] font-mono-tech text-zinc-600">(' + (f.reqText || 'Gesperrt') + ')</span></div>';
+          }
+          return '<details class="p-3 rounded-xl bg-zinc-950 border border-zinc-800"><summary class="text-xs font-bold text-white cursor-pointer">' + f.title + '</summary><p class="text-xs text-zinc-400 mt-2 leading-relaxed">' + f.text + '</p></details>';
+        }).join('');
+
+        const dtEl = document.getElementById('donor-trail-list');
+        if (dtEl) {
+          dtEl.innerHTML = DONOR_TRAIL.map(d => {
+            const ok = d.check(state);
+            return '<div class="p-3 rounded-xl border ' + (ok ? 'bg-zinc-950 border-red-900/60' : 'bg-zinc-950/50 border-zinc-800 opacity-55') + '">' +
+              '<div class="text-xs font-bold ' + (ok ? 'text-red-300' : 'text-zinc-500') + '">' + (ok ? '🩺 ' : '🔒 ') + d.title + (!ok ? (' <span class="text-[10px] font-mono-tech">(' + d.reqText + ')</span>') : '') + '</div>' +
+              (ok ? '<div class="text-[11px] text-zinc-300 mt-1 leading-relaxed">' + d.text + '</div>' : '') + '</div>';
+          }).join('');
+        }
+
+        const taEl = document.getElementById('tokyo-archive-list');
+        if (taEl) {
+          taEl.innerHTML = TOKYO_ARCHIVE.map(a =>
+            '<details class="p-3 rounded-xl bg-zinc-950 border border-zinc-800"><summary class="text-xs font-bold text-zinc-200 cursor-pointer">' + a.title + '</summary><p class="text-xs text-zinc-400 mt-2 leading-relaxed">' + a.text + '</p></details>'
+          ).join('');
+        }
+
+        const flEl = document.getElementById('faction-letters-list');
+        if (flEl) {
+          flEl.innerHTML = FACTION_LETTERS.map(l => {
+            const ok = l.check(state);
+            return '<div class="p-3 rounded-xl border ' + (ok ? 'bg-zinc-950 border-emerald-800/60' : 'bg-zinc-950/50 border-zinc-800 opacity-55') + '">' +
+              '<div class="text-xs font-bold ' + (ok ? 'text-emerald-300' : 'text-zinc-500') + '">' + (ok ? '✉️ ' : '🔒 ') + l.sender + (!ok ? (' <span class="text-[10px] font-mono-tech">(' + l.reqText + ')</span>') : '') + '</div>' +
+              (ok ? '<div class="text-[11px] italic text-zinc-300 mt-1">' + l.text + '</div>' : '') + '</div>';
+          }).join('');
+        }
 
         document.getElementById('memory-shards-count').textContent = state.memoryShards.length + '/' + MEMORY_SHARDS.length;
         document.getElementById('memory-shards-list').innerHTML = MEMORY_SHARDS.map(m => {
           const ok = state.memoryShards.includes(m.id);
           return '<div class="p-3 rounded-xl border ' + (ok ? 'bg-zinc-950 border-amber-700/70' : 'bg-zinc-950/50 border-zinc-800 opacity-50') + '"><div class="text-xs font-bold ' + (ok ? 'text-amber-300' : 'text-zinc-500') + '">' + (ok ? ('📜 ' + m.title) : '🔒 Unentdeckter Splitter') + '</div>' + (ok ? '<div class="text-[11px] text-zinc-300 mt-1">' + m.text + '</div>' : '') + '</div>';
         }).join('');
+
+        const wArch = state.whisperArchive || [];
+        const wCount = document.getElementById('whisper-archive-count');
+        const wList = document.getElementById('whisper-archive-list');
+        if (wCount) wCount.textContent = wArch.length;
+        if (wList) {
+          wList.innerHTML = wArch.length
+            ? wArch.map(w => '<div class="p-2.5 rounded-xl bg-zinc-950/90 border border-zinc-800/90"><div class="flex justify-between text-[10px] font-mono-tech text-red-400"><span>' + w.source + '</span><span class="text-zinc-500">Tag ' + w.day + '</span></div><div class="text-xs italic text-zinc-300 mt-1">' + w.text + '</div></div>').join('')
+            : '<div class="text-[11px] text-zinc-500 italic">Noch keine Stimmen oder Träume aufgezeichnet.</div>';
+        }
+
+        const qv = state.quietVoices || [];
+        const qCount = document.getElementById('quiet-voices-count');
+        const qList = document.getElementById('quiet-voices-list');
+        if (qCount) qCount.textContent = qv.length;
+        if (qList) {
+          qList.innerHTML = qv.length
+            ? qv.map(w => '<div class="p-2.5 rounded-xl bg-zinc-950/90 border border-emerald-900/50"><div class="flex justify-between text-[10px] font-mono-tech text-emerald-400"><span>' + w.source + '</span><span class="text-zinc-500">Tag ' + w.day + '</span></div><div class="text-xs italic text-zinc-300 mt-1">' + w.text + '</div></div>').join('')
+            : '<div class="text-[11px] text-zinc-500 italic">Noch keine ruhigen Momente festgehalten.</div>';
+        }
       }
 
       function renderFactions() {
@@ -3586,6 +4310,9 @@
             break;
           }
 
+          case 'set-radio-channel':
+            state.radioChannel = id; playSfx('click'); renderTicker(); saveState(); break;
+
           case 'toggle-phase': togglePhase(false); break;
           case 'toggle-mask':
             if (state.activeMask === 'none') { showToast('Kaufe zuerst eine Maske im HySy-Tab!'); return; }
@@ -3624,6 +4351,28 @@
           case 'backroom-mediation':
             triggerCustomEvent(BACKROOM_EVENT); break;
 
+          case 'mirror-talk':
+            triggerCustomEvent(MIRROR_EVENT); break;
+
+          case 'unlock-reaper':
+            if (state.reaperUnlocked) return;
+            if (getPlayerPower() < 220 && state.kakuja < 5) { showToast('Erfordert Kampfkraft 220 oder Kakuja 5!'); return; }
+            state.reaperUnlocked = true;
+            addLog('🖤 RANG „TODESBOTIN“ FREIGESCHALTET! Der lange schwarze Mantel und deine Maske versetzen ganz Tokio in Ehrfurcht (+18% DMG).');
+            showToast('🖤 Rang „Todesbotin“ freigeschaltet!');
+            recordWhisper('Todesbotin', 'Der lange schwarze Mantel fällt über die Schultern. Niemand in Tokio vergisst diese Silhouette.');
+            playSfx('heavy'); triggerHitFX(true); renderAll(); break;
+
+          case 'restore-sanity-cap':
+            if ((state.sanityCap || 100) >= 100) { showToast('Dein maximaler Verstand ist bereits bei 100%!'); return; }
+            if (state.beans < 1 || state.yen < 180) { showToast('Benötigt 1 Kaffeebohne & ¥180!'); return; }
+            state.beans -= 1; state.yen -= 180;
+            state.sanityCap = Math.min(100, (state.sanityCap || 100) + 15);
+            state.sanity = Math.min(state.sanityCap, state.sanity + 15);
+            addLog('🍵 RC-Reinigung abgeschlossen: Max. Verstand wieder auf ' + state.sanityCap + '% erhöht!');
+            showToast('🍵 +15% Max. Verstand wiederhergestellt!');
+            playSfx('heal'); renderAll(); break;
+
           case 'consume-extract':
             if ((state.kakuhouExtracts || 0) <= 0) return;
             state.kakuhouExtracts -= 1;
@@ -3643,17 +4392,116 @@
             const tip = Math.round((55 + state.upgrades.espresso * 35 + roastTip) * dayMult * tipMult);
             const heatDrop = (state.phase === 'day' ? 8 : 4) + state.upgrades.cover * 2 + roastHeat;
             state.yen += tip; state.heat = Math.max(0, state.heat - heatDrop);
-            state.balance = Math.max(10, state.balance - 3); state.sanity = Math.min(100, state.sanity + 4 + roastSan);
+            state.balance = Math.max(10, state.balance - 3); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 4 + roastSan);
             progressDailyQuest('dq_coffee', 1);
             playSfx('coffee'); spawnFloatText('+¥' + tip + ' • -' + heatDrop + '% Heat', '#34d399', e.clientX, e.clientY);
             spendAction(1); renderAll(); break;
           }
 
           case 'quiet-moment':
-            state.sanity = Math.min(100, state.sanity + 14);
+            state.sanity = Math.min(state.sanityCap || 100, state.sanity + 14);
             state.balance = Math.max(10, state.balance - 5);
             addLog('🌧️ Ein ruhiger Moment im Cafe:Re: Du beobachtest den Regen (+14% Verstand).');
             playSfx('heal'); spendAction(1); renderAll(); break;
+
+          case 'open-anteiku': {
+            const logEl = document.getElementById('anteiku-log');
+            const yomoBtn = document.getElementById('btn-anteiku-yomo');
+            if (yomoBtn) yomoBtn.disabled = state.phase !== 'night';
+            if (logEl) logEl.textContent = 'Du betrittst das ruhige Café Anteiku im 20. Bezirk.';
+            document.getElementById('anteiku-modal').classList.remove('hidden');
+            playSfx('click');
+            break;
+          }
+          case 'close-anteiku':
+            document.getElementById('anteiku-modal').classList.add('hidden');
+            break;
+          case 'anteiku-yomo': {
+            if (state.phase !== 'night') { showToast('Yomo ist nur NACHTS im Hinterzimmer!'); return; }
+            const logEl = document.getElementById('anteiku-log');
+            const tips = [
+              'Yomo: „Rinkaku ist stark, aber brüchig. Weiche bei starken Gegnern rechtzeitig auf Defensiv aus.“',
+              'Yomo: „Gegen Koukaku und CCG-Quinques hilft dir Geduld – Blutung trägt dich durch lange Kämpfe.“',
+              'Yomo: „Wenn der Groß-Boss erscheint, spare dir deine Kakuja-Überladung für die zweite Phase auf.“'
+            ];
+            const tip = state.reaperUnlocked
+              ? 'Yomo: „Der lange schwarze Mantel steht dir… pass nur auf, dass er dich nicht verschluckt.“'
+              : tips[Math.floor(Math.random() * tips.length)];
+            state.sanity = Math.min(state.sanityCap || 100, state.sanity + 6);
+            state.factions.anteiku += 4;
+            if (logEl) logEl.textContent = tip + ' (+4 Anteiku, +6% Verstand)';
+            recordQuietVoice('Yomo (Hinterzimmer)', tip.replace('Yomo: ', ''));
+            addLog('🧥 Anteiku: Wortkarges Gespräch mit Renji Yomo im Hinterzimmer.');
+            playSfx('coffee');
+            renderAll();
+            break;
+          }
+          case 'anteiku-talk': {
+            const logEl = document.getElementById('anteiku-log');
+            if (id === 'touka') {
+              state.factions.anteiku += 6;
+              state.sanity = Math.min(state.sanityCap || 100, state.sanity + 6);
+              const line = state.reaperUnlocked
+                ? 'Touka mustert den langen schwarzen Mantel: „Na toll, jetzt fürchtet dich sogar der 11. Bezirk… komm heil wieder.“ (+6 Anteiku, +6% Verstand)'
+                : 'Touka: „Lass dich draußen nicht erwischen, Rei. Sonst gibt’s Ärger.“ (+6 Anteiku, +6% Verstand)';
+              if (logEl) logEl.textContent = line;
+              recordQuietVoice('Touka (Anteiku)', state.reaperUnlocked ? '„Sogar der 11. fürchtet deinen Mantel… komm heil wieder.“' : '„Lass dich draußen nicht erwischen, Rei.“');
+              addLog('🏮 Anteiku: Kurz mit Touka Kirishima gesprochen.');
+            } else if (id === 'yoshimura') {
+              state.factions.anteiku += 5;
+              state.sanity = Math.min(state.sanityCap || 100, state.sanity + 8);
+              state.heat = Math.max(0, state.heat - 4);
+              const line = state.reaperUnlocked
+                ? 'Yoshimura lächelt still: „Ein dunkler Mantel macht dich nicht zum Monster – vergiss das nie.“ (+5 Anteiku, +8% Verstand, -4% Heat)'
+                : 'Yoshimura: „Ein warmes Getränk hält uns menschlich.“ (+5 Anteiku, +8% Verstand, -4% Heat)';
+              if (logEl) logEl.textContent = line;
+              recordQuietVoice('Yoshimura (Anteiku)', state.reaperUnlocked ? '„Ein dunkler Mantel macht dich nicht zum Monster.“' : '„Ein warmes Getränk hält uns menschlich.“');
+              addLog('🏮 Anteiku: Ruhiges Gespräch mit Yoshimura.');
+            } else if (id === 'hinami') {
+              state.factions.anteiku += 4;
+              state.sanity = Math.min(state.sanityCap || 100, state.sanity + 10);
+              const line = 'Hinami lächelt und zeigt dir ihr Buch. (+4 Anteiku, +10% Verstand)';
+              if (logEl) logEl.textContent = line;
+              recordQuietVoice('Hinami (Anteiku)', '„Riechst du den Regen auch so gern wie ich?“');
+              addLog('🏮 Anteiku: Zeit mit Hinami Fueguchi verbracht.');
+            } else if (id === 'nishiki') {
+              state.factions.anteiku += 5;
+              state.rc += 45;
+              state.sanity = Math.min(state.sanityCap || 100, state.sanity + 4);
+              const line = 'Nishiki mustert dich skeptisch, nickt aber schließlich neben Kimi. (+5 Anteiku, +45 RC, +4% Verstand)';
+              if (logEl) logEl.textContent = line;
+              recordQuietVoice('Nishiki & Kimi', '„Solange du keinen Ärger ins 20. ziehst, sind wir quitt.“');
+              addLog('👓 Anteiku: Nishiki Nishio & Kimi am Ecktisch getroffen.');
+            }
+            playSfx('coffee');
+            renderAll();
+            break;
+          }
+          case 'anteiku-help': {
+            if (state.beans < 1) { showToast('Benötigt 1 Kaffeebohne!'); return; }
+            state.beans -= 1;
+            state.yen += 120;
+            state.factions.anteiku += 8;
+            state.heat = Math.max(0, state.heat - 6);
+            state.sanity = Math.min(state.sanityCap || 100, state.sanity + 5);
+            const logEl = document.getElementById('anteiku-log');
+            if (logEl) logEl.textContent = 'Du hast an der Theke im Anteiku ausgeholfen (+¥120, +8 Anteiku, -6% Heat).';
+            addLog('🤝 Im Café Anteiku ausgeholfen (+¥120, +8 Anteiku-Ruf).');
+            playSfx('coffee');
+            spendAction(1);
+            renderAll();
+            break;
+          }
+          case 'anteiku-defend': {
+            document.getElementById('anteiku-modal').classList.add('hidden');
+            openCombat({
+              mode: 'anteiku_defense', districtId: 20,
+              enemyName: 'Eindringender Aogiri-Trupp', enemyType: 'Bikaku',
+              enemyIsCcg: false, enemyHp: 210 + state.kakuja * 40, enemyDmg: 22 + state.kakuja * 4,
+              tag: 'ANTEIKU // VERTEIDIGUNG', title: 'Schütze das Café Anteiku!'
+            });
+            break;
+          }
 
           case 'special-guest-event':
             triggerCustomEvent(SPECIAL_GUEST_EVENTS[Math.floor(Math.random() * SPECIAL_GUEST_EVENTS.length)]);
@@ -3686,7 +4534,7 @@
 
           case 'drink-coffee':
             if (state.beans < 1) { showToast('Keine Bohnen vorhanden!'); return; }
-            state.beans -= 1; state.hunger = Math.max(0, state.hunger - 18); state.sanity = Math.min(100, state.sanity + 12);
+            state.beans -= 1; state.hunger = Math.max(0, state.hunger - 18); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 12);
             state.balance = Math.max(10, state.balance - 4); playSfx('heal'); renderAll(); break;
 
           case 'awaken-instinct':
@@ -3725,6 +4573,16 @@
           case 'set-stance':
             state.combatStance = id; playSfx('click'); updateCombatUI(); break;
 
+          case 'combat-select-target': {
+            const idx = Number(id);
+            if (combat.targets && combat.targets[idx] && combat.targets[idx].hp > 0) {
+              combat.activeTarget = idx;
+              playSfx('click');
+              updateCombatUI();
+            }
+            break;
+          }
+
           case 'trigger-overload':
             if (state.kakuja < 4 || combat.overloadUsed) return;
             combat.overloadUsed = true; combat.overloadTurns = 2;
@@ -3738,7 +4596,7 @@
             document.getElementById('combat-close-wrap').classList.remove('hidden');
             if (id === 'interrogate') { state.nemesis.track = Math.max(0, state.nemesis.track - 25); addLog('🕵️ Besiegten Boss ausgequetscht (-25% Nemesis-Spur).'); }
             else if (id === 'devour') { state.rc += 150; state.hunger = 0; state.sanity = Math.max(0, state.sanity - 8); addLog('🩸 Besiegten Boss verschlungen (+150 RC, -8% Verstand).'); }
-            else { state.sanity = Math.min(100, state.sanity + 12); state.factions.anteiku += 8; addLog('🕊️ Gnade gezeigt (+12% Verstand, +8 Anteiku).'); }
+            else { state.sanity = Math.min(state.sanityCap || 100, state.sanity + 12); state.factions.anteiku += 8; addLog('🕊️ Gnade gezeigt (+12% Verstand, +8 Anteiku).'); }
             renderAll(); break;
 
           case 'start-hunt': startHunt(); break;
@@ -3746,6 +4604,21 @@
           case 'fight-owl':
             if (!state.operationOwl) return;
             openCombat({ mode: 'owl', districtId: 20, enemyName: 'CCG-Sondereinsatz „Eule“', enemyType: 'Koukaku', enemyIsCcg: true, enemyHp: 380, enemyDmg: 38, tag: 'OPERATION EULE // ENDGAME', title: 'Großoffensive abwehren' });
+            break;
+
+          case 'fight-white-dove':
+            if (!state.whiteDoveEvent) return;
+            {
+              const wdLv = state.whiteDoveEvent.level || state.whiteDoveLevel || 1;
+              openCombat({
+                mode: 'white_dove', districtId: state.whiteDoveEvent.districtId,
+                enemyName: 'Sonder-Trupp „Weiße Taube“ (Lv ' + wdLv + ')',
+                enemyType: 'Koukaku', enemyIsCcg: true,
+                enemyHp: 360 + wdLv * 55, enemyDmg: 34 + wdLv * 5,
+                tag: 'DIE WEIßE TAUBE // STUFE ' + wdLv,
+                title: 'Jagd auf den schwarzen Mantel'
+              });
+            }
             break;
 
           case 'fight-weekly-boss':
@@ -3824,7 +4697,7 @@
             playSfx('click'); renderAll(); break;
 
           case 'flee-spare':
-            combat.active = false; state.heat = Math.max(0, state.heat - 6); state.sanity = Math.min(100, state.sanity + 8);
+            combat.active = false; state.heat = Math.max(0, state.heat - 6); state.sanity = Math.min(state.sanityCap || 100, state.sanity + 8);
             document.getElementById('combat-flee-choice').classList.add('hidden');
             document.getElementById('combat-modal').classList.add('hidden');
             updateBgAudio('bg'); spendAction(1); renderAll(); break;
@@ -3898,7 +4771,7 @@
             const roastBonus = (g && roast && roast.fav.includes(g.id)) ? 1 : 0;
             const gain = (id === 'coffee' ? 2 : 1) + roastBonus;
             state.bonds[activeTalkId] = Math.min(5, (state.bonds[activeTalkId] || 0) + gain);
-            state.stats.smallTalks += 1; state.sanity = Math.min(100, state.sanity + (id === 'coffee' ? 7 : 3));
+            state.stats.smallTalks += 1; state.sanity = Math.min(state.sanityCap || 100, state.sanity + (id === 'coffee' ? 7 : 3));
             progressDailyQuest('dq_talk', 1);
             if (g) {
               if (g.id === state.vipGuestId && !state.vipGuestDone) {
@@ -3909,7 +4782,7 @@
               }
               if (g.faction && state.factions[g.faction] !== undefined) state.factions[g.faction] += (id === 'coffee' ? 6 : 3);
               if (g.isCcg) state.heat = Math.max(0, state.heat - 10);
-              if (g.id === 'haruka' && state.bonds.haruka >= 2) state.sanity = Math.min(100, state.sanity + 6);
+              if (g.id === 'haruka' && state.bonds.haruka >= 2) state.sanity = Math.min(state.sanityCap || 100, state.sanity + 6);
               if (g.id === 'stray' && state.bonds.stray >= 2) state.rc += 30;
             } else if (sq) sq.power += (id === 'coffee' ? 4 : 2);
             playSfx('coffee'); document.getElementById('smalltalk-modal').classList.add('hidden'); renderAll(); break;
@@ -3942,7 +4815,34 @@
           case 'raid-district': {
             const d = DISTRICTS.find(x => x.id === Number(id));
             if (!d) return;
-            openCombat({ mode: 'raid', districtId: d.id, enemyName: d.isCcg ? ('CCG-Patrouille (' + d.id + '.)') : ('Revier-Ghoul (' + d.id + '.)'), enemyType: RC_TYPES[Math.floor(Math.random() * 4)], enemyIsCcg: d.isCcg, enemyHp: 110 + d.diff * 45, enemyDmg: 14 + d.diff * 5, tag: 'RAID // ' + d.name.toUpperCase(), title: 'Gefecht im ' + d.name });
+            let secondEnemy = null;
+            if (Math.random() < 0.45) {
+              const isDualMain = d.diff >= 3 && Math.random() < 0.4;
+              if (isDualMain) {
+                secondEnemy = {
+                  name: d.isCcg ? ('CCG-Leutnant (' + d.id + '.)') : ('Rivale (' + d.id + '.)'),
+                  rcType: RC_TYPES[Math.floor(Math.random() * 4)],
+                  isCcg: d.isCcg, isHuman: false, isScout: false,
+                  hp: 95 + d.diff * 35, dmg: 12 + d.diff * 4
+                };
+              } else {
+                secondEnemy = {
+                  name: d.isCcg ? 'CCG-Späher' : 'Ghoul-Späher',
+                  rcType: 'Ukaku',
+                  isCcg: d.isCcg, isHuman: false, isScout: true,
+                  hp: 55 + d.diff * 18, dmg: 8 + d.diff * 2
+                };
+              }
+            }
+            openCombat({
+              mode: 'raid', districtId: d.id,
+              enemyName: d.isCcg ? ('CCG-Patrouille (' + d.id + '.)') : ('Revier-Ghoul (' + d.id + '.)'),
+              enemyType: RC_TYPES[Math.floor(Math.random() * 4)], enemyIsCcg: d.isCcg,
+              enemyHp: 110 + d.diff * 45, enemyDmg: 14 + d.diff * 5,
+              secondEnemy,
+              tag: (secondEnemy ? 'ZWEI-ZIELE-SCHARMÜTZEL // ' : 'RAID // ') + d.name.toUpperCase(),
+              title: 'Gefecht im ' + d.name
+            });
             break;
           }
           case 'boss-district': {
@@ -4049,7 +4949,7 @@
             if (!act || state.storyAct !== act.act || !act.check(state)) return;
             if (act.act === 1) { state.yen += 250; state.rc += 100; state.storyAct = 2; renderAll(); }
             else if (act.act === 2) { state.yen += 400; state.rc += 160; state.storyAct = 3; renderAll(); }
-            else if (act.act === 3) { state.rc += 220; state.sanity = Math.min(100, state.sanity + 15); state.storyAct = 4; renderAll(); }
+            else if (act.act === 3) { state.rc += 220; state.sanity = Math.min(state.sanityCap || 100, state.sanity + 15); state.storyAct = 4; renderAll(); }
             else if (act.isCombat) openCombat({ mode: 'story_dragon', districtId: 24, wave: 1, maxWaves: 2, enemyName: 'Drachen-Brut', enemyType: 'Rinkaku', enemyIsCcg: false, enemyHp: 310, enemyDmg: 36, tag: 'DRACHEN-BERGUNG // 1/2', title: 'Durchbruch zur Drachen-Masse' });
             else if (act.isFinal) openCombat({ mode: 'story_final', districtId: 1, enemyName: 'V-Oberkommandant Kaiko', enemyType: 'Koukaku', enemyIsCcg: true, enemyHp: 450, enemyDmg: 46, tag: 'FINALE // GEGEN V', title: 'Showdown: V-Vollstrecker' });
             break;
@@ -4097,18 +4997,19 @@
           case 'open-portrait-studio':
             document.getElementById('crop-overlay-toggle').checked = !!state.customPortrait.reactiveOverlay;
             document.querySelectorAll('.preset-portrait-btn').forEach(btn => {
-              const active = state.customPortrait.enabled && state.customPortrait.dataUrl === btn.dataset.id;
+              const active = state.customPortrait.enabled && String(state.customPortrait.presetIndex) === String(btn.dataset.id);
               btn.classList.toggle('border-red-500', active);
               btn.classList.toggle('ring-1', active);
               btn.classList.toggle('ring-red-500/70', active);
             });
             document.getElementById('portrait-modal').classList.remove('hidden'); drawCropCanvas(); break;
           case 'select-preset-portrait':
-            state.customPortrait.dataUrl = id;
+            state.customPortrait.presetIndex = Number(id);
+            state.customPortrait.dataUrl = 'assets/images/rei/rei_' + id + '.png';
             state.customPortrait.enabled = true;
             state.customPortrait.reactiveOverlay = document.getElementById('crop-overlay-toggle').checked;
             document.getElementById('portrait-modal').classList.add('hidden');
-            showToast('🎨 GitHub-Porträt aktiviert!');
+            showToast('🎨 GitHub-Porträt Rei ' + id + ' (+ Ghoul-Auge) aktiviert!');
             playSfx('click');
             renderAll();
             break;
@@ -4117,10 +5018,14 @@
             const c = document.getElementById('crop-canvas');
             if (!crop.img && !state.customPortrait.dataUrl) return;
             if (crop.img) state.customPortrait.dataUrl = c.toDataURL('image/jpeg', 0.85);
+            state.customPortrait.presetIndex = null;
             state.customPortrait.enabled = true; state.customPortrait.reactiveOverlay = document.getElementById('crop-overlay-toggle').checked;
             document.getElementById('portrait-modal').classList.add('hidden'); renderAll(); break;
           }
-          case 'use-svg-portrait': state.customPortrait.enabled = false; document.getElementById('portrait-modal').classList.add('hidden'); renderAll(); break;
+          case 'use-svg-portrait':
+            state.customPortrait.enabled = false;
+            state.customPortrait.presetIndex = null;
+            document.getElementById('portrait-modal').classList.add('hidden'); renderAll(); break;
 
           case 'set-viewmode': state.settings.viewMode = id; playSfx('click'); renderAll(); break;
           case 'toggle-setting': state.settings[id] = !state.settings[id]; playSfx('click'); renderAll(); break;
@@ -4337,6 +5242,19 @@
             ctx.beginPath(); ctx.moveTo(rx - 6, ry - 32);
             ctx.quadraticCurveTo(rx - 45 - i * 8, ry - 58 + wave * (14 + i * 4), rx - 15 + i * 16, ry - 86 - wave * 8); ctx.stroke();
           }
+          if (state.reaperUnlocked) {
+            ctx.fillStyle = '#050507';
+            ctx.strokeStyle = '#52525b';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(rx - 8, ry - 42);
+            ctx.quadraticCurveTo(rx - 28 + wave * 6, ry - 14, rx - 34 + wave * 10, ry + 2);
+            ctx.lineTo(rx + 12, ry + 2);
+            ctx.lineTo(rx + 8, ry - 42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
           ctx.fillStyle = '#0a0a0c'; ctx.strokeStyle = combat.rage ? '#fda4af' : '#dc2626'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.arc(rx, ry - 54, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(rx - 14, ry); ctx.lineTo(rx - 8, ry - 42); ctx.lineTo(rx + 8, ry - 42); ctx.lineTo(rx + 14, ry); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -4358,6 +5276,20 @@
           });
           combat.dmgTexts = combat.dmgTexts.filter(d => d.alpha > 0);
           if (combat.flashAlpha > 0) { ctx.fillStyle = 'rgba(220, 38, 38, ' + combat.flashAlpha + ')'; ctx.fillRect(0, 0, cc.width, cc.height); combat.flashAlpha -= 0.03; }
+          if (combat.filmTearAlpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = combat.filmTearAlpha;
+            ctx.strokeStyle = '#fafafa';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, cc.height * 0.22);
+            ctx.lineTo(cc.width * 0.32, cc.height * 0.36);
+            ctx.lineTo(cc.width * 0.64, cc.height * 0.28);
+            ctx.lineTo(cc.width, cc.height * 0.44);
+            ctx.stroke();
+            ctx.restore();
+            combat.filmTearAlpha -= 0.035;
+          }
         }
         requestAnimationFrame(animateLoop);
       }
