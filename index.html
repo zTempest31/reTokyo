@@ -1390,27 +1390,29 @@
         </div>
       </div>
       <div class="pt-3 border-t border-zinc-800 space-y-2">
-        <div class="text-[11px] font-mono-tech text-zinc-400">GITHUB-PORTRÄTS (assets/images/rei/ • inkl. reighoul_1–3.png)</div>
+        <div class="text-[11px] font-mono-tech text-zinc-400">GITHUB-PORTRÄTS (assets/images/rei/ • rei_1/2 inkl. reighoul_1/2.png)</div>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" data-action="select-preset-portrait" data-id="1"
             class="preset-portrait-btn p-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-700 text-center transition-all">
             <img src="assets/images/rei/rei_1.png" alt="Rei 1" class="w-full aspect-square object-cover rounded-lg mb-1 bg-zinc-900"
               onerror="this.style.opacity='0.2'" />
-            <span class="text-[10px] font-mono-tech text-zinc-300">Rei I (Alltag)</span>
+            <span class="text-[10px] font-mono-tech text-zinc-300">Rei I</span>
           </button>
           <button type="button" data-action="select-preset-portrait" data-id="2"
             class="preset-portrait-btn p-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-700 text-center transition-all">
             <img src="assets/images/rei/rei_2.png" alt="Rei 2" class="w-full aspect-square object-cover rounded-lg mb-1 bg-zinc-900"
               onerror="this.style.opacity='0.2'" />
-            <span class="text-[10px] font-mono-tech text-zinc-300">Rei II (Nacht)</span>
+            <span class="text-[10px] font-mono-tech text-zinc-300">Rei II</span>
           </button>
           <button type="button" data-action="select-preset-portrait" data-id="3"
             class="preset-portrait-btn p-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-700 text-center transition-all">
             <img src="assets/images/rei/rei_3.png" alt="Rei 3" class="w-full aspect-square object-cover rounded-lg mb-1 bg-zinc-900"
               onerror="this.style.opacity='0.2'" />
-            <span class="text-[10px] font-mono-tech text-zinc-300">Rei III (Stil)</span>
+            <span class="text-[10px] font-mono-tech text-zinc-300">Rei III (Ghoul)</span>
           </button>
         </div>
+        <div class="text-[10px] font-mono-tech text-zinc-500">Bei aufgesetzter Maske oder hohem RC-Wert wechseln <span class="text-zinc-300">rei_1/2</span> automatisch auf <span class="text-red-400">reighoul_1/2.png</span>. <span class="text-zinc-300">rei_3.png</span> bleibt immer unverändert.</div>
+      </div>
         <div class="text-[10px] font-mono-tech text-zinc-500">Wechselt bei Kakugan / Maske / hohem Ghoul-Anteil automatisch auf <span class="text-red-400">reighoul_1–3.png</span>. Die Maske erscheint als Icon daneben.</div>
       </div>
       <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-800">
@@ -3681,10 +3683,10 @@
 
         const pBox = document.getElementById('rei-portrait-box');
         document.getElementById('header-portrait-btn').classList.toggle('portrait-masked', state.maskOn && state.activeMask !== 'none');
-        const isGhoulEye = state.balance >= 55 || state.hunger >= 60 || state.maskOn || (typeof combat !== 'undefined' && combat && combat.rage);
+        const isGhoulEye = state.maskOn || state.rc >= 250 || state.balance >= 55 || state.hunger >= 60 || (typeof combat !== 'undefined' && combat && combat.rage);
         if (state.customPortrait.enabled && state.customPortrait.presetIndex) {
           const idx = state.customPortrait.presetIndex;
-          const imgSrc = isGhoulEye
+          const imgSrc = (idx !== 3 && isGhoulEye)
             ? ('assets/images/rei/reighoul_' + idx + '.png')
             : ('assets/images/rei/rei_' + idx + '.png');
           const aura = state.customPortrait.reactiveOverlay && (state.kakuja > 0 || state.maskOn) ? 'ring-2 ring-inset ring-red-500/80' : '';
