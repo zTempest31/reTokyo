@@ -2072,7 +2072,7 @@
           logs: ['Willkommen im Cafe:Re (20. Bezirk). Dein Doppelleben als Halb-Ghoul beginnt.'],
           stats: { bossesDefeated: 0, cochleaWins: 0, auctionsWon: 0, smallTalks: 0, expeditionsDone: 0, perfectBrews: 0, defensesWon: 0, huntsDone: 0, rageRampages: 0, restaurantWins: 0, helpQuestsDone: 0, owlDefenses: 0, weeklyBossWins: 0, anteikuDefenses: 0 },
           lastRampageDistrict: null,
-          customPortrait: { enabled: false, dataUrl: null, presetIndex: null, reactiveOverlay: true },
+          customPortrait: { enabled: false, dataUrl: null, presetIndex: null, reactiveOverlay: true, cropZoom: 1, cropOx: 0, cropOy: 0 },
           settings: { viewMode: 'auto', soundFx: true, weatherFx: true, tabAnim: true, glitchFx: true, autoMask: true, typewriterFx: true, audioEnabled: false, audioVol: 40 }
         };
       }
@@ -2566,6 +2566,7 @@
             const img = new Image();
             img.onload = () => {
               crop.img = img; crop.zoom = 1; crop.ox = 0; crop.oy = 0;
+              crop.presetIndex = null;
               zoomIn.value = '100'; document.getElementById('crop-zoom-val').textContent = '100%';
               drawCropCanvas();
             };
@@ -3687,7 +3688,11 @@
             ? ('assets/images/rei/reighoul_' + idx + '.png')
             : ('assets/images/rei/rei_' + idx + '.png');
           const aura = state.customPortrait.reactiveOverlay && (state.kakuja > 0 || state.maskOn) ? 'ring-2 ring-inset ring-red-500/80' : '';
-          pBox.innerHTML = '<img src="' + imgSrc + '" alt="Rei" class="w-full h-full object-cover ' + aura + '" onerror="this.onerror=null;this.src=\'assets/images/rei/rei_' + idx + '.png\'"/>';
+          const cz = state.customPortrait.cropZoom || 1;
+          const cox = state.customPortrait.cropOx || 0;
+          const coy = state.customPortrait.cropOy || 0;
+          const tx = 'translate(' + (cox / 2.2) + '%, ' + (coy / 2.2) + '%) scale(' + cz + ')';
+          pBox.innerHTML = '<img src="' + imgSrc + '" alt="Rei" style="transform:' + tx + '; transform-origin:center;" class="w-full h-full object-cover ' + aura + '" onerror="this.onerror=null;this.src=\'assets/images/rei/rei_' + idx + '.png\'"/>';
         } else if (state.customPortrait.enabled && state.customPortrait.dataUrl) {
           const aura = state.customPortrait.reactiveOverlay && (state.kakuja > 0 || state.maskOn) ? 'ring-2 ring-inset ring-red-500/80' : '';
           pBox.innerHTML = '<img src="' + state.customPortrait.dataUrl + '" alt="Rei" class="w-full h-full object-cover ' + aura + '"/>';
@@ -5002,29 +5007,72 @@
               btn.classList.toggle('ring-1', active);
               btn.classList.toggle('ring-red-500/70', active);
             });
+            if (state.customPortrait.enabled && state.customPortrait.presetIndex) {
+              const idx = state.customPortrait.presetIndex;
+              crop.presetIndex = idx;
+              crop.zoom = state.customPortrait.cropZoom || 1;
+              crop.ox = state.customPortrait.cropOx || 0;
+              crop.oy = state.customPortrait.cropOy || 0;
+              const zSlider = document.getElementById('crop-zoom-slider');
+              const zVal = document.getElementById('crop-zoom-val');
+              if (zSlider) zSlider.value = String(Math.round(crop.zoom * 100));
+              if (zVal) zVal.textContent = Math.round(crop.zoom * 100) + '%';
+              const pImg = new Image();
+              pImg.onload = () => { crop.img = pImg; drawCropCanvas(); };
+              pImg.src = 'assets/images/rei/rei_' + idx + '.png';
+            }
             document.getElementById('portrait-modal').classList.remove('hidden'); drawCropCanvas(); break;
-          case 'select-preset-portrait':
-            state.customPortrait.presetIndex = Number(id);
-            state.customPortrait.dataUrl = 'assets/images/rei/rei_' + id + '.png';
+          case 'select-preset-portrait': {
+            const pIdx = Number(id);
+            crop.presetIndex = pIdx;
+            crop.zoom = (state.customPortrait.presetIndex === pIdx && state.customPortrait.cropZoom) ? state.customPortrait.cropZoom : 1;
+            crop.ox = (state.customPortrait.presetIndex === pIdx && state.customPortrait.cropOx) ? state.customPortrait.cropOx : 0;
+            crop.oy = (state.customPortrait.presetIndex === pIdx && state.customPortrait.cropOy) ? state.customPortrait.cropOy : 0;
+            const zSlider = document.getElementById('crop-zoom-slider');
+            const zVal = document.getElementById('crop-zoom-val');
+            if (zSlider) zSlider.value = String(Math.round(crop.zoom * 100));
+            if (zVal) zVal.textContent = Math.round(crop.zoom * 100) + '%';
+            const pImg = new Image();
+            pImg.onload = () => { crop.img = pImg; drawCropCanvas(); };
+            pImg.src = 'assets/images/rei/rei_' + pIdx + '.png';
+            state.customPortrait.presetIndex = pIdx;
+            state.customPortrait.dataUrl = 'assets/images/rei/rei_' + pIdx + '.png';
             state.customPortrait.enabled = true;
             state.customPortrait.reactiveOverlay = document.getElementById('crop-overlay-toggle').checked;
-            document.getElementById('portrait-modal').classList.add('hidden');
-            showToast('🎨 GitHub-Porträt Rei ' + id + ' (+ Ghoul-Auge) aktiviert!');
+            document.querySelectorAll('.preset-portrait-btn').forEach(btn => {
+              const active = String(pIdx) === String(btn.dataset.id);
+              btn.classList.toggle('border-red-500', active);
+              btn.classList.toggle('ring-1', active);
+              btn.classList.toggle('ring-red-500/70', active);
+            });
+            showToast('🎨 Rei ' + pIdx + ' geladen – jetzt zoomen/verschieben & bestätigen!');
             playSfx('click');
-            renderAll();
             break;
+          }
           case 'close-portrait-studio': document.getElementById('portrait-modal').classList.add('hidden'); break;
           case 'save-custom-portrait': {
             const c = document.getElementById('crop-canvas');
             if (!crop.img && !state.customPortrait.dataUrl) return;
-            if (crop.img) state.customPortrait.dataUrl = c.toDataURL('image/jpeg', 0.85);
-            state.customPortrait.presetIndex = null;
+            if (crop.presetIndex) {
+              state.customPortrait.presetIndex = crop.presetIndex;
+              state.customPortrait.cropZoom = crop.zoom;
+              state.customPortrait.cropOx = crop.ox;
+              state.customPortrait.cropOy = crop.oy;
+              state.customPortrait.dataUrl = 'assets/images/rei/rei_' + crop.presetIndex + '.png';
+            } else {
+              if (crop.img) state.customPortrait.dataUrl = c.toDataURL('image/jpeg', 0.85);
+              state.customPortrait.presetIndex = null;
+              state.customPortrait.cropZoom = 1;
+              state.customPortrait.cropOx = 0;
+              state.customPortrait.cropOy = 0;
+            }
             state.customPortrait.enabled = true; state.customPortrait.reactiveOverlay = document.getElementById('crop-overlay-toggle').checked;
             document.getElementById('portrait-modal').classList.add('hidden'); renderAll(); break;
           }
           case 'use-svg-portrait':
             state.customPortrait.enabled = false;
             state.customPortrait.presetIndex = null;
+            crop.presetIndex = null;
             document.getElementById('portrait-modal').classList.add('hidden'); renderAll(); break;
 
           case 'set-viewmode': state.settings.viewMode = id; playSfx('click'); renderAll(); break;
